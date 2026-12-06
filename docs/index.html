@@ -22,6 +22,8 @@ h1{margin:.12em 0 0;font-size:clamp(50px,min(8.4vw,14.4vh),154px);font-weight:90
 .info{cursor:pointer;color:var(--paper);border:1px solid #ffeac898;background:#123b45ed;font:inherit;font-size:clamp(13px,1.7vmin,17px);font-weight:650;letter-spacing:.1em;padding:.55em .85em}
 .info:hover{background:#175361}
 .menu-links{display:flex;gap:8px}.menu-links a{text-decoration:none}
+.menu-keys{padding:3px 7px;color:#fff1cf;background:#123b45ed;font-size:12px}
+@media(pointer:coarse){.menu-keys{display:none}}
 :focus-visible{outline:3px solid white;outline-offset:4px}
 dialog{padding:0;width:min(460px,90vw);max-height:90svh;overflow:auto;background:#123e48;color:var(--paper);border:2px solid var(--gold);box-shadow:6px 7px #092e3a}
 dialog::backdrop{background:#082c38c7}article{padding:clamp(20px,4vmin,36px)}
@@ -36,21 +38,33 @@ article form{margin-top:1.4em}.back{font:inherit;font-weight:700;padding:.45em 1
     <h1>礁湾初潜</h1>
   </header>
   <nav class="menu" aria-label="主菜单">
-    <a class="action" href="play.html">开始潜水<span class="triangle" aria-hidden="true"></span></a>
+    <a class="action" href="play.html" autofocus>开始潜水<span class="triangle" aria-hidden="true"></span></a>
     <div class="menu-links"><a class="info" href="play.html#choose-site">选择潜点</a>
       <button class="info" type="button" id="about" aria-haspopup="dialog">游戏介绍</button></div>
+    <small class="menu-keys">方向键选择 · 回车确认</small>
   </nav>
 </main>
 <dialog id="guide" aria-labelledby="guide-title">
   <article>
     <h2 id="guide-title">你的第一潜</h2>
     <p>从船尾跨进海里，跟着潜导沿沙道游向主礁。等一等，看看那簇海葵里，会不会探出一张橙白相间的小脸。</p>
-    <p>在甲板上点「走到船尾」，再点「跨步入水」。水下用 W 踢蹼、A / D 转向，拖动画面环顾四周。手机横屏时可以用摇杆游动。</p>
+    <p>走到船尾，按回车入水。W 踢蹼，用方向键环顾，或点画面后移动鼠标环顾，按 Esc 释放。空格继续听潜导，游近鱼后瞄准按回车辨认。</p>
+    <p>手机横屏用摇杆游动，拖动环顾，点潜导按钮继续，点鱼身辨认。</p>
     <form method="dialog"><button class="back" autofocus>返回</button></form>
   </article>
 </dialog>
 <script>
 const guide = document.getElementById('guide');
 document.getElementById('about').addEventListener('click', () => guide.showModal());
+const choices=[...document.querySelectorAll('.menu a,.menu button')];
+document.addEventListener('keydown',event=>{
+  if(guide.open||event.altKey||event.ctrlKey||event.metaKey||event.isComposing)return;
+  const step={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[event.key];
+  if(!step)return;
+  event.preventDefault();
+  if(event.repeat)return;
+  const current=Math.max(0,choices.indexOf(document.activeElement));
+  choices[(current+step+choices.length)%choices.length].focus({preventScroll:true});
+});
 </script>
 </html>
