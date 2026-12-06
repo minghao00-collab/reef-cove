@@ -12,7 +12,7 @@ body{margin:0;background:#054653}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:2px solid #fff4ae;outline-offset:4px}
 [hidden]{display:none!important}
-.dive{position:relative;width:100%;height:100vh;height:100svh;overflow:hidden;isolation:isolate}
+.dive{position:relative;width:100%;height:100vh;height:100svh;overflow:hidden;isolation:isolate;--bottom-edge:max(30px,env(safe-area-inset-bottom));--dial-size:clamp(116px,13vw,180px)}
 #rotateNotice{display:none}
 #lookSurface{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;background:#0c5864}
 #lookSurface{cursor:grab}
@@ -120,19 +120,28 @@ kbd{border:1px solid #b5d8d36b;padding:0 4px;font:10px ui-monospace,monospace}
 #moveHelp[open] .help-body{position:absolute;right:0;top:100%;z-index:3;min-width:205px;text-align:left;padding:9px 12px;background:#102d36f5;border:1px solid #7f9c88;line-height:1.7}
 .help-body p{margin:0 0 6px}.touchText{display:none}
 .touchMove{display:none;position:absolute;touch-action:none;user-select:none}
-#stick{left:max(14px,env(safe-area-inset-left));bottom:clamp(100px,21vh,160px);width:80px;height:80px;border-radius:50%;border:1px solid #c0dfcead;background:#0a353c61}
-#stick b{position:absolute;left:24px;top:24px;width:30px;height:30px;border-radius:50%;background:#c5e6d29e;border:1px solid #d4eedfbd;pointer-events:none}
-#levels{right:max(14px,env(safe-area-inset-right));bottom:clamp(103px,24vh,160px);gap:5px}
-#levels button{border:1px solid #a1bdb0c9;background:#0c303dcf;font-size:13px;min-width:50px;min-height:42px;touch-action:none}
+#stick{width:clamp(104px,30vh,148px);aspect-ratio:1;left:calc(env(safe-area-inset-left) + clamp(98px,10vw,112px));bottom:max(calc(var(--bottom-edge) + var(--dial-size) + 8px),28vh);border:2px solid #c0dfceb8;border-radius:50%;background:#0a353c70;box-shadow:inset 0 0 0 2px #0b323b52}
+#stick b{position:absolute;inset:32%;border-radius:50%;background:#c5e6d2bc;border:1px solid #e2f0dc;box-shadow:0 2px 3px #113c4270;pointer-events:none}
+#dive[data-location="water"] #stick::before,#dive[data-location="water"] #stick::after{content:"";position:absolute;left:50%;top:9%;width:9px;height:9px;border:solid #d9e8cc;border-width:2px 2px 0 0;transform:translateX(-50%) rotate(-45deg);pointer-events:none}
+#dive[data-location="water"] #stick::after{top:15%}
+#stick[data-sprinting="true"]{border-color:#f4d68f;background:#67532a82}
+#stick[data-sprinting="true"] b{background:#f1d599;border-color:#fff0b9}
+#levels{right:calc(env(safe-area-inset-right) + clamp(32px,6vw,80px));bottom:calc(env(safe-area-inset-bottom) + clamp(124px,30vh,192px));gap:8px;grid-auto-flow:column}
+#levels button{border:1px solid #a1bdb0c9;background:#0c303dcf;font-size:13px;min-width:52px;min-height:46px;touch-action:none}
 #levels button.active{background:#e6daa4;color:#173b3b}
 #viewError{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:#113d48;z-index:5;padding:24px}
 #playerHands{will-change:transform}
 @media(pointer:coarse),(max-height:500px) and (max-width:1000px){
   .touchMove{display:block}#levels{display:grid}
-  #stick{bottom:clamp(91px,26vh,145px);width:66px;height:66px}#stick b{left:18px;top:18px}
-  #levels{bottom:clamp(95px,28vh,150px);grid-auto-flow:column}
 }
-@media(pointer:coarse){.touchText{display:block}.deskText{display:none}}
+@media(max-height:370px) and (orientation:landscape){
+  #stick{left:calc(var(--left-edge) + var(--dial-size) + 6px);bottom:clamp(96px,27vh,105px)}
+}
+@media(pointer:coarse){
+  .touchText{display:block}.deskText{display:none}
+  .top:has(#moveHelp[open]){z-index:2}
+  #moveHelp[open] .help-body{width:min(250px,65vw);max-height:calc(100svh - 144px);overflow:auto;overscroll-behavior:contain}
+}
 #boatFx {
   position: absolute;
   inset: 0;
@@ -480,11 +489,12 @@ kbd{border:1px solid #b5d8d36b;padding:0 4px;font:10px ui-monospace,monospace}
       </button>
       <button type="button" id="settingsToggle" aria-keyshortcuts="P" aria-controls="diveSettings" aria-haspopup="dialog">设置 <kbd>P</kbd></button>
       <details id="moveHelp"><summary id="helpTitle">甲板操作</summary><div class="help-body">
-        <div class="deckHelp"><p class="deskText">W / S 走动 · A / D 转身<br>在船尾按回车跨步入水</p><p class="touchText">摇杆前后走动、左右转身，拖动甲板环顾。在船尾点「跨步入水」。</p></div>
+        <div class="deckHelp"><p class="deskText">W / S 走动 · A / D 转身<br>在船尾按回车跨步入水</p><p class="touchText">左手推摇杆走动、转身，右手拖动画面环顾。到船尾点「跨步入水」。</p></div>
         <button id="gearReplay" type="button" class="deckHelp">装备讲解</button>
         <div class="waterHelp">
         <p class="deskText">按住 W 踢蹼，松开滑行 · S 减速<br>W + Shift 加速，水下耗气翻倍<br>A / D 转身 · Q 下潜 · E 上浮<br>空格继续听潜导<br>瞄准鱼按回车，或用鼠标点鱼<br>F 寻找船梯，靠近后再按 F 上船</p>
-        <p class="touchText">摇杆左右转身，向前踢蹼，向后减速。拖动海景环顾，按住上浮或下潜改变深度。点潜导提示旁的按钮继续，游近后点鱼身辨认。</p>
+        <p class="touchText">轻推摇杆向前游，斜推边游边转，后推减速。推到前方外圈加速，水下耗气翻倍。</p>
+        <p class="touchText">右手拖动海景环顾，点鱼辨认。按住「上浮」或「下潜」改变深度。</p>
         <button id="goHome" type="button">回到潜导身边</button>
         <button id="deckRestart" type="button">重新从甲板出发</button></div>
       </div></details></div>
@@ -9614,7 +9624,7 @@ function createGearBrief(T, onOpen, onClose) {
   const ray = new THREE.Raycaster(), cursor = new THREE.Vector2();
   const keys = new Set(), lifts = new Map();
   const stick = el('stick'), knob = stick.querySelector('b');
-  const move = {x:0, y:0};
+  const move = {x:0, y:0, sprint:false};
   const clamp = THREE.MathUtils.clamp;
   let stickId = null, drag = null, yaw = 0, pitch = 0, phase = 'brief';
   stage.dataset.lookMode='cursor';
@@ -9666,7 +9676,7 @@ function createGearBrief(T, onOpen, onClose) {
     el('helpTitle').textContent = place==='water' ? '游泳操作' : '甲板操作';
     el('siteContext').textContent = {water:holChan?'伯利兹 · 堡礁水道':'船潜 · 珊瑚礁',deck:returned?'船潜 · 船尾甲板':'船潜 · 出发甲板',entry:'船潜 · 入水',boarding:'船潜 · 登船'}[place];
     canvas.setAttribute('aria-label',place==='water' ? waterLabel : '船上甲板。W、S 走动，方向键环顾，也可以点画面后移动鼠标环顾。按回车前往船尾或入水。');
-    stick.setAttribute('aria-label',place==='water' ? '左右转身，向前踢蹼，向后减速' : '左右转身，前后走动');
+    stick.setAttribute('aria-label',place==='water' ? '游泳摇杆。前推踢蹼，推到前方外圈加速，水下耗气翻倍。左右转身，后推减速。' : '甲板摇杆。左右转身，前后走动。');
     el('moveHelp').open = false;
   }
   function toDeck() {
@@ -9954,42 +9964,58 @@ function createGearBrief(T, onOpen, onClose) {
       try { canvas.requestPointerLock?.()?.catch(()=>{}); } catch {}
       return;
     }
-    drag = {id:e.pointerId, x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};
+    drag = {id:e.pointerId, x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,startTime:e.timeStamp,moved:false};
     if (e.isTrusted) canvas.setPointerCapture(e.pointerId);
   };
   canvas.onpointermove = e => {
     if (!drag || drag.id !== e.pointerId) return;
     const dx = e.clientX-drag.x, dy = e.clientY-drag.y;
-    if (Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>4) drag.moved=true;
+    if (Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>6) drag.moved=true;
     if (!drag.moved) return;
-    lookBy(dx,dy,2.85/Math.max(420,width*.82));
+    lookBy(dx,dy,2.1/Math.max(320,height));
     drag.x=e.clientX;drag.y=e.clientY;
   };
   canvas.onpointerup = e => {
     if (!drag || e.pointerId !== drag.id) return;
-    const tap = !drag.moved; drag = null;
-    if (tap) { const bounds=canvas.getBoundingClientRect(); identify(e.clientX-bounds.left,e.clientY-bounds.top); }
+    const tap = !drag.moved && e.timeStamp-drag.startTime<450 && Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<=6;
+    drag = null;
+    if (tap && location==='water') { const bounds=canvas.getBoundingClientRect(); identify(e.clientX-bounds.left,e.clientY-bounds.top); }
   };
-  canvas.onpointercancel = canvas.onlostpointercapture = () => { drag = null; };
+  canvas.onpointercancel = canvas.onlostpointercapture = e => { if(drag?.id===e.pointerId)drag=null; };
   function stickPosition(e) {
     const b=stick.getBoundingClientRect();
-    const x=(e.clientX-b.left-b.width/2)/(b.width*.43);
-    const y=(b.top+b.height/2-e.clientY)/(b.height*.43);
-    const scale=Math.max(1,Math.hypot(x,y));
+    const x=(e.clientX-b.left-b.width/2)/(b.width*.46);
+    const y=(b.top+b.height/2-e.clientY)/(b.height*.46);
+    const distance=Math.hypot(x,y), scale=Math.max(1,distance);
     move.x=x/scale;move.y=y/scale;
-    knob.style.transform='translate('+move.x*19+'px,'+(-move.y*19)+'px)';
+    // A little travel between engaging and releasing keeps a resting thumb steady.
+    const sprintRadius=move.sprint ? .77 : .93;
+    const forwardShare=move.sprint ? .62 : .76;
+    move.sprint=location==='water' && distance>=sprintRadius && y>=distance*forwardShare;
+    const travel=(stick.clientWidth-knob.offsetWidth)/2;
+    knob.style.transform='translate('+move.x*travel+'px,'+(-move.y*travel)+'px)';
   }
-  function releaseStick() { stickId=null;move.x=move.y=0;knob.style.transform=''; }
+  function releaseStick() {
+    stickId=null;move.x=move.y=0;move.sprint=false;
+    delete stick.dataset.sprinting;knob.style.transform='';
+  }
   stick.onpointerdown=e=>{
-    if(stickId!==null)return;
+    if(stickId!==null || e.button!==0 || !canControl())return;
     stickId=e.pointerId;if(e.isTrusted)stick.setPointerCapture(e.pointerId);stickPosition(e);e.preventDefault();
   };
   stick.onpointermove=e=>{if(stickId===e.pointerId)stickPosition(e)};
   stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(stickId===e.pointerId)releaseStick()};
   for (const [id,sign] of [['rise',1],['sink',-1]]) {
     const button=el(id);
-    button.onpointerdown=e=>{if(e.isTrusted)button.setPointerCapture(e.pointerId);lifts.set(e.pointerId,sign);button.classList.add('active');e.preventDefault()};
-    button.onpointerup=button.onpointercancel=button.onlostpointercapture=e=>{lifts.delete(e.pointerId);button.classList.remove('active')};
+    button.onpointerdown=e=>{
+      if(e.button!==0 || location!=='water' || !canControl())return;
+      if(e.isTrusted)button.setPointerCapture(e.pointerId);
+      lifts.set(e.pointerId,sign);button.classList.add('active');e.preventDefault();
+    };
+    button.onpointerup=button.onpointercancel=button.onlostpointercapture=e=>{
+      lifts.delete(e.pointerId);
+      if(![...lifts.values()].includes(sign))button.classList.remove('active');
+    };
   }
   const motionKeys=new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
   window.addEventListener('keydown',e=>{
@@ -10074,8 +10100,11 @@ function createGearBrief(T, onOpen, onClose) {
     camera.getWorldDirection(forward);right.crossVectors(forward,up).normalize();
     const lever = stickAxis(move.y);
     const brake = Math.max(Number(keys.has('KeyS')),-lever,0);
-    const kicking = brake > 0 ? 0 : Math.max(Number(keys.has('KeyW')),lever);
-    const sprinting = kicking>0 && (keys.has('ShiftLeft') || keys.has('ShiftRight'));
+    const kicking = brake > 0 ? 0 : Math.max(Number(keys.has('KeyW')),Math.min(1,lever/.68));
+    const sprinting = kicking>0 && (move.sprint || keys.has('ShiftLeft') || keys.has('ShiftRight'));
+    if(move.sprint && sprinting){
+      if(!stick.dataset.sprinting)stick.dataset.sprinting='true';
+    }else if(stick.dataset.sprinting)delete stick.dataset.sprinting;
     let lift=axis('KeyE','KeyQ');
     for(const value of lifts.values()) lift+=value;
     const floating=surfaceAirOnly||(camera.position.y>=reef.surfaceY&&lift>=0);
