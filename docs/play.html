@@ -8300,7 +8300,7 @@ window.createHolChanFauna=function createHolChanFauna(T,scene,reef){
 <script>
 const diveBoatLayout={
   "deckY": 0.82,
-  "boardingLadder": {"x":0,"z":6.05,"halfWidth":0.74},
+  "boardingLadder": {"x":0,"z":6.05,"halfWidth":0.47},
   "hullStations": [[6.88,2.53],[8.50,2.73],[12.50,2.98],[17,3.00],[20.00,2.99],[21.25,2.95],[22.50,2.87],[23.60,2.77],[24.55,2.69],[25.40,2.34],[26.25,1.75],[27.00,0.88],[27.55,0.08]],
   "stairs": {"x":-1.50,"width":0.92,"bottomZ":12.50,"topZ":15.75,"rise":2.40,"steps":13},
   "upper": {"minX":-2.06,"maxX":2.06,"minZ":15.75,"maxZ":21.25},
@@ -8310,6 +8310,11 @@ const diveBoatLayout={
   "posts": {"halfWidth":0.06,"centres":[[-1.57,10.65],[1.57,10.65],[-0.94,12.88],[0.94,12.88]]}
 }
 ;
+// Heights and depths are relative to the waterline and the ladder centre.
+const boardingRailProfile=[[.847,.93],[1.15,.92],[1.38,.81],[1.49,.63],[1.50,.47],
+  [1.41,.29],[1.20,.15],[.65,.06],[-1.15,-.09]];
+const boardingRungHeight=index=>.77-index*.293;
+const boardingRungDepth=height=>.06+.086*(height-.65);
 
 const boatWalk=(()=>{
   const {stairs,upper,cabin,bench,table,hullStations,posts}=diveBoatLayout;
@@ -8849,15 +8854,14 @@ function createDiveBoat(T, scene, surfaceY, siteId='garden') {
   const ladder=layout.boardingLadder,ladderSilver=0xc8d9d7,ladderHighlight=0xe3e5cf;
   const sides=[ladder.x-ladder.halfWidth,ladder.x+ladder.halfWidth];
   for(const x of sides){
-    const railPath=[[.847,.93],[1.15,.92],[1.38,.81],[1.49,.63],[1.50,.47],
-      [1.41,.29],[1.20,.15],[.65,.06],[-1.15,-.09]].map(([y,dz])=>[x,y,ladder.z+dz]);
-    hose(ladderSilver,railPath,.064,32);
-    tube(ladderHighlight,x,.873,ladder.z+.93,.102,.058);
+    const railPath=boardingRailProfile.map(([y,dz])=>[x,y,ladder.z+dz]);
+    hose(ladderSilver,railPath,.030,48);
+    tube(ladderHighlight,x,.873,ladder.z+.93,.071,.050);
   }
   for(let i=0;i<7;i++){
-    const y=.77-i*.293,z=ladder.z+.06+.086*(y-.65);
-    rod(ladderSilver,[sides[0],y,z],[sides[1],y,z],.048);
-    block(0x5a7477,ladder.x,y+.009,z,2*ladder.halfWidth-.34,.074,.087);
+    const y=boardingRungHeight(i),z=ladder.z+boardingRungDepth(y);
+    rod(ladderSilver,[sides[0],y,z],[sides[1],y,z],.028);
+    block(0x5a7477,ladder.x,y+.005,z,.45,.050,.088);
   }
   // The C boat carries the flag at the forward corner of its observation deck.
   const flagX=.13,flagY=layout.deckY+layout.stairs.rise+2.19,flagZ=layout.cabin.helmZ+.20;
@@ -9134,75 +9138,158 @@ function createBoardingVisuals(T,scene,camera,canvas,surfaceY,ladder) {
   group.name='抓住船梯的双手';group.visible=false;scene.add(group);
   const v=(x,y,z)=>new T.Vector3(x,y,z);
   const up=v(0,1,0), scratch=v(0,0,0), wrist=v(0,0,0), elbow=v(0,0,0), rest=v(0,0,0);
-  const lamp=v(-.25,.72,-.55).normalize(), normal=v(0,0,0);
+  const lamp=v(-.32,.70,-.63).normalize(), normal=v(0,0,0);
   const mix=T.MathUtils.lerp;
   const ramp=(t,a,b)=>T.MathUtils.smoothstep(t,a,b);
-  const transform=(p,q,s)=>new T.Matrix4().compose(p,q,s);
-  const identity=new T.Quaternion(), ball=new T.SphereGeometry(1,10,7);
-  const cylinder=new T.CylinderGeometry(1,1,1,9,1);
-  const pos=[], openPos=[], rgb=[];
-  function bake(shape,color,closed,open=closed) {
-    const mesh=shape.toNonIndexed().applyMatrix4(closed);
-    const spread=shape.toNonIndexed().applyMatrix4(open);
-    const tint=new T.Color(color), xyz=mesh.attributes.position.array;
-    pos.push(...xyz);openPos.push(...spread.attributes.position.array);
-    for (let i=0;i<xyz.length/3;i++) {
-      normal.fromBufferAttribute(mesh.attributes.normal,i);
-      const k=.59+.41*Math.max(0,normal.dot(lamp));
-      rgb.push(tint.r*k,tint.g*k,tint.b*k);
+  // Neutral pose is an overhand grip. The rung runs along local X through the origin;
+  // the wrist is on the diver's side (-Z), with the opposing thumb under the bar.
+  const pos=[], openPos=[], rgb=[], triangles=[];
+  const skin=new T.Color(0xe6a77e), nail=new T.Color(0xe6b69e);
+  const across=v(1,0,0), facets=12;
+  function rings(rows) {
+    const centers=rows.map(([x,y,z])=>v(x,y,z));
+    return rows.flatMap(([, , ,width,thickness],i)=>{
+      const tangent=centers[Math.min(i+1,rows.length-1)].clone().sub(centers[Math.max(0,i-1)]).normalize();
+      const side=across.clone().addScaledVector(tangent,-tangent.x).normalize();
+      const dorsal=v(0,0,0).crossVectors(tangent,side);
+      const ring=[];
+      for(let j=0;j<facets;j++) {
+        const a=2*Math.PI*j/facets;
+        const p=centers[i].clone().addScaledVector(side,width*Math.cos(a)).addScaledVector(dorsal,thickness*Math.sin(a));
+        ring.push(p.x,p.y,p.z);
+      }
+      return ring;
+    });
+  }
+  function skinLoft(closed,opened=closed,hasNail=false) {
+    const start=pos.length/3;
+    const vertices=rings(closed);
+    // The metacarpals rise individually under the back of the hand; its upper
+    // boundary slopes down towards the shorter little finger.
+    if(!hasNail) for(let n=0;n<vertices.length;n+=3) {
+      const x=vertices[n],y=vertices[n+1],z=vertices[n+2];
+      const upper=ramp(y,-.029,.023);
+      vertices[n+1]-=upper*(.004+.009*ramp(x,-.003,.037));
+      if(z<-.038) {
+        let ridge=0;
+        for(const center of [-.0285,-.0094,.0098,.0278]) {
+          const along=(x-center*(.68+.32*upper))/.007;
+          ridge+=Math.exp(-along*along);
+        }
+        vertices[n+2]-=.0032*ridge*ramp(y,-.068,-.018);
+      }
     }
-    mesh.dispose();spread.dispose();
-  }
-  const oval=(p,r)=>transform(v(...p),identity,v(...r));
-  function segment(a,b,r) {
-    const d=v(...b).sub(v(...a));
-    return transform(v(...a).addScaledVector(d,.5),new T.Quaternion().setFromUnitVectors(up,d.clone().normalize()),v(r,d.length(),r));
-  }
-  const skin=0xe4a477, joint=0xeeb385, finger=0xe9ab7c;
-  bake(ball,skin,oval([.058,-.013,-.046],[.050,.061,.035]));
-  bake(ball,skin,oval([.070,-.048,-.079],[.041,.040,.046]));
-  for (let i=0;i<4;i++) {
-    const y=.042-.024*i,len=[.98,1,.92,.77][i],rad=[.013,.0135,.012,.0105][i];
-    const curl=[[.062,y,-.044],[.071,y+.001,-.010],[.061,y+.002,.026*len],
-      [.037,y-.001,.049*len],[.011,y-.005,.052*len]];
-    const open=[curl[0],[.073,y+.005,-.009],[.074,y+.009,.033*len],
-      [.070,y+.012,.064*len],[.066,y+.017,.084*len]];
-    for (let j=1;j<curl.length;j++) {
-      const radius=rad*(1-.055*j);
-      bake(cylinder,finger,segment(curl[j-1],curl[j],radius),segment(open[j-1],open[j],radius));
-      bake(ball,joint,oval(curl[j],[radius,radius,radius]),oval(open[j],[radius,radius,radius]));
+    pos.push(...vertices);
+    openPos.push(...(opened===closed?vertices:rings(opened)));
+    for(let i=0;i<closed.length;i++) for(let j=0;j<facets;j++) {
+      const isNail=hasNail && i>=closed.length-3 && i<closed.length-1 && j>=2 && j<=4;
+      const c=isNail?nail:skin;
+      rgb.push(c.r,c.g,c.b);
+      if(i===closed.length-1)continue;
+      const a=start+i*facets+j,b=start+i*facets+(j+1)%facets;
+      triangles.push(a,b,a+facets,b,b+facets,a+facets);
+    }
+    for(let k=1;k<facets-1;k++) {
+      const end=start+(closed.length-1)*facets;
+      triangles.push(start,start+k+1,start+k,end,end+k,end+k+1);
     }
   }
-  const thumb=[[.065,-.040,-.066],[.044,-.019,-.073],[.017,-.004,-.065],[-.009,.005,-.052]];
-  const loose=[thumb[0],[.041,-.031,-.081],[.019,-.017,-.089],[.004,-.007,-.089]];
-  for (let j=1;j<thumb.length;j++) {
-    const rad=.021-.002*j;
-    bake(cylinder,skin,segment(thumb[j-1],thumb[j],rad),segment(loose[j-1],loose[j],rad));
-    bake(ball,joint,oval(thumb[j],[rad,rad,rad]),oval(loose[j],[rad,rad,rad]));
+  skinLoft([
+    [0,-.104,-.082,.012,.009],[0,-.099,-.078,.021,.014],
+    [0,-.091,-.073,.026,.017],[0,-.077,-.066,.029,.019],
+    [-.001,-.058,-.057,.032,.020],[-.003,-.041,-.052,.038,.020],
+    [-.002,-.021,-.050,.042,.019],[0,-.002,-.049,.043,.017],
+    [.001,.015,-.043,.042,.016],[.001,.025,-.034,.039,.013],
+    [-.001,.030,-.029,.036,.009]
+  ]);
+  const fingers=[
+    [-.0285,1.0,.0098,-.002],[-.0094,1.05,.0100,-.0004],
+    [.0098,.97,.0096,.001],[.0278,.81,.0084,.004]
+  ];
+  for(const [x,length,rad,splay] of fingers) {
+    const closed=[],opened=[];
+    // Centers follow the circumference above the metal; each finger has its own reach.
+    const joints=[[-1.24,.73],[-.90,.96],[-.61,1.02],[-.20,1.0],[.14,.98],[.43,.90],
+      [.79,.87],[1.08,.86],[1.36,.80],[1.57,.75],[1.69,.58],[1.75,.26]];
+    for(let k=0;k<joints.length;k++) {
+      const [baseAngle,girth]=joints[k],u=(baseAngle+1.24)/2.99;
+      const a=-.90+(baseAngle+.90)*length;
+      const radius=.029+rad*(k<2?1.01:.90);
+      const curl=[x+splay*u,radius*Math.cos(a),radius*Math.sin(a),rad*girth,rad*girth*.86];
+      closed.push(curl);
+      const spread=(x/.032)*.012;
+      opened.push([x+(splay+spread)*u,.014+.094*length*u,
+        -.038+.017*u+.020*Math.sin(u*Math.PI*.83),rad*girth,rad*girth*.86]);
+    }
+    skinLoft(closed,opened,true);
   }
+  const thumb=[
+    [-.021,-.041,-.050,.0175,.012],[-.033,-.032,-.045,.019,.013],
+    [-.044,-.026,-.036,.016,.014],[-.049,-.030,-.024,.014,.012],
+    [-.047,-.037,-.008,.013,.011],[-.041,-.041,.004,.012,.010],
+    [-.032,-.041,.013,.011,.010],[-.024,-.040,.017,.010,.008],
+    [-.020,-.039,.018,.005,.004]
+  ];
+  const thumbOpen=thumb.map((row,i)=>{
+    const u=i/(thumb.length-1);
+    return [row[0]*(1-u)+(-.033-.043*u)*u,row[1]*(1-u)+(.027*u)*u,
+      row[2]*(1-u)+(-.046+.013*u)*u,row[3],row[4]];
+  });
+  skinLoft(thumb,thumbOpen,true);
   const gripGeo=new T.BufferGeometry();
+  gripGeo.setIndex(triangles);
   gripGeo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  gripGeo.computeVertexNormals();
+  for(let i=0;i<pos.length/3;i++) {
+    normal.fromBufferAttribute(gripGeo.attributes.normal,i);
+    const lit=.62+.42*Math.max(0,normal.dot(lamp));
+    rgb[3*i]*=lit;rgb[3*i+1]*=lit;rgb[3*i+2]*=lit;
+  }
   gripGeo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
   gripGeo.morphAttributes.position=[new T.Float32BufferAttribute(openPos,3)];
-  ball.dispose();cylinder.dispose();
-  const sleeveGeo=new T.LatheGeometry([[.067,0],[.073,.18],[.066,.46],[.049,.86],[.05,.90],
-    [.05,.925],[.049,.94],[.049,1]].map(([r,y])=>new T.Vector2(r,y)),16);
-  const sleeveColors=[];
   const navy=new T.Color(0x213858), seam=new T.Color(0x3e8990), cuff=new T.Color(0x172b40);
-  for(let i=0;i<sleeveGeo.attributes.position.count;i++){
-    const y=sleeveGeo.attributes.position.getY(i),u=sleeveGeo.attributes.uv.getX(i);
-    normal.fromBufferAttribute(sleeveGeo.attributes.normal,i);
-    const k=.58+.48*Math.max(0,normal.dot(lamp));
-    const c=(y>=.90&&y<=.935)||(y<.90&&Math.abs(u-.625)<.03)?seam:y>.935?cuff:navy;
-    sleeveColors.push(c.r*k,c.g*k,c.b*k);
+  function sleeveSurface(profile,forearm) {
+    const mesh=new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),24);
+    const colors=[];
+    for(let i=0;i<mesh.attributes.position.count;i++){
+      const y=mesh.attributes.position.getY(i),u=mesh.attributes.uv.getX(i);
+      normal.fromBufferAttribute(mesh.attributes.normal,i);
+      const light=.62+.41*Math.max(0,normal.dot(lamp));
+      const c=forearm && y>=.91 ? (y<.947?seam:cuff) : (Math.abs(u-.625)<.026?seam:navy);
+      colors.push(c.r*light,c.g*light,c.b*light);
+    }
+    mesh.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+    return mesh;
   }
-  sleeveGeo.setAttribute('color',new T.Float32BufferAttribute(sleeveColors,3));
+  const sleeveGeo=sleeveSurface([[0,0],[.046,0],[.049,.12],[.052,.29],[.050,.43],
+    [.042,.66],[.032,.87],[.032,.905],[.033,.917],[.033,.941],[.031,.953],[.031,1],[0,1]],true);
+  const upperSleeveGeo=sleeveSurface([[0,0],[.060,0],[.066,.15],[.064,.34],
+    [.059,.53],[.051,.77],[.047,.93],[.046,1],[0,1]],false);
+  const shoulder=v(0,0,0), axis=v(0,0,0), pole=v(0,0,0);
+  const heading=new T.Quaternion();
+  const submergedTint=new T.Color(0xa3d4d6), daylight=new T.Color(0xffffff);
   const arms=[-1,1].map(side=>{
-    const grip=new T.Mesh(gripGeo,finish),sleeve=new T.Mesh(sleeveGeo,finish);
+    const material=side<0?finish:finish.clone();
+    const grip=new T.Mesh(gripGeo,material),sleeve=new T.Mesh(sleeveGeo,material);
+    const upper=new T.Mesh(upperSleeveGeo,material);
     grip.scale.x=-side;
-    group.add(grip,sleeve);
-    return {side,grip,sleeve,
-      lifts:side<0?[[.30,.37,.184],[.45,.53,.77],[.60,.69,1.30]]:[[.36,.44,.477],[.52,.60,.77],[.67,.75,1.37]]};
+    group.add(upper,sleeve,grip);
+    const rung=index=>{
+      const y=boardingRungHeight(index);
+      return {position:v(ladder.x-side*.315,surfaceY+y,ladder.z+boardingRungDepth(y)),turn:0,tilt:0};
+    };
+    const rail=index=>{
+      const [y,z]=boardingRailProfile[index];
+      const [y0,z0]=boardingRailProfile[index+1], [y1,z1]=boardingRailProfile[index-1];
+      return {position:v(ladder.x-side*ladder.halfWidth,surfaceY+y,ladder.z+z),
+        turn:side*Math.PI/2,tilt:Math.atan2(z1-z0,y1-y0)};
+    };
+    const left=side<0;
+    return {side,grip,sleeve,upper,deep:rung(left?4:3),shallow:rung(left?3:2),
+      start:left?.125:.196, planted:left?.211:.288,
+      release:left?.844:.785, out:left?.917:.850,
+      transfers:left?[[.309,.393,rung(2)],[.515,.596,rung(0)],[.706,.785,rail(5)]]:
+        [[.410,.500,rung(1)],[.612,.694,rail(6)]]};
   });
   const ctx=canvas.getContext('2d'),drops=[[.09,.14,1],[.18,.31,.53],[.27,.095,.72],[.77,.12,.49],[.88,.24,.87],[.94,.41,.65]];
   function wetGlass(t,w,h,reduced) {
@@ -9222,36 +9309,61 @@ function createBoardingVisuals(T,scene,camera,canvas,surfaceY,ladder) {
       ctx.fillRect(x-r,y,1,r);ctx.fillRect(x-r+1,y-1,Math.max(1,r),1);
     }
   }
-  function update(t,w,h,reducedMotion) {
+  function placeSleeve(mesh,from,to) {
+    scratch.subVectors(to,from);
+    mesh.position.copy(from);
+    mesh.scale.y=scratch.length();
+    mesh.quaternion.setFromUnitVectors(up,scratch.normalize());
+  }
+  function update(t,w,h,reducedMotion,shallowStart) {
     group.visible=true;
-    finish.color.setHex(camera.position.y<surfaceY?0xa3d4d6:0xffffff);
-    for(const {side,grip,sleeve,lifts} of arms) {
-      const outward=-side, delay=side>0?.035:0;
-      const grasp=ramp(t,.11+delay,.22+delay)*(1-ramp(t,.756+delay,.848+delay));
-      sleeve.visible=grip.visible=grasp>.001;
+    heading.setFromAxisAngle(up,camera.rotation.y);
+    for(const arm of arms) {
+      const {side,grip,sleeve,upper,start,planted,release,out}=arm;
+      upper.visible=sleeve.visible=grip.visible=t>start && t<out;
       if(!grip.visible)continue;
-      let height=side<0?-.402:-.109,arc=0;
-      for(const [start,end,next] of lifts) {
-        const rise=ramp(t,start,end);
-        height=mix(height,next,rise);
-        if(t>start&&t<end)arc=Math.sin(rise*Math.PI);
+      const initial=shallowStart?arm.shallow:arm.deep;
+      grip.position.copy(initial.position);
+      let turn=0,tilt=0;
+      let open=Math.max(1-ramp(t,planted-.020,planted+.008),ramp(t,release,release+.020));
+      for(const [begin,end,next] of arm.transfers) {
+        if(t<=begin)break;
+        // Open before lifting clear; the new hold stops moving before fingers close.
+        const travel=ramp(t,begin+.012,end-.013);
+        const arc=Math.sin(Math.PI*travel);
+        grip.position.lerp(next.position,travel);
+        grip.position.z-=.095*arc;
+        grip.position.x-=side*.024*arc;
+        turn=mix(turn,next.turn,travel);
+        tilt=mix(tilt,next.tilt,travel);
+        open=Math.max(open,ramp(t,begin,begin+.016)*(1-ramp(t,end-.016,end)));
       }
-      const railGrip=ramp(t,lifts[2][0],lifts[2][1]);
-      // Hold the horizontal rungs at shoulder width, then roll each hand onto
-      // its curved outer rail while stepping through the open transom.
-      const rungZ=ladder.z+.06+.086*(height-.65);
-      const railZ=ladder.z+.15+(.14/.21)*(height-1.20);
-      const span=mix(.30,ladder.halfWidth,railGrip);
-      grip.rotation.z=outward*Math.PI/2*(1-railGrip);
-      grip.position.set(ladder.x+outward*(span+arc*.032),surfaceY+height,mix(rungZ,railZ,railGrip)-arc*.078);
-      rest.set(side*.35,-.44,-.23).applyQuaternion(camera.quaternion).add(camera.position);
-      grip.position.lerp(rest,1-grasp);
-      grip.morphTargetInfluences[0]=Math.max(1-grasp,arc);
-      wrist.set(outward*.070,-.058,-.093).applyQuaternion(grip.quaternion).add(grip.position);
-      elbow.set(side*.40,-.38,-.14).applyQuaternion(camera.quaternion).add(camera.position);
-      scratch.subVectors(wrist,elbow);
-      sleeve.position.copy(elbow);sleeve.scale.y=scratch.length();
-      sleeve.quaternion.setFromUnitVectors(up,scratch.normalize());
+      const reach=ramp(t,start,planted-.012)*(1-ramp(t,release+.015,out));
+      rest.set(side*.245,-.44,-.19).applyQuaternion(camera.quaternion).add(camera.position);
+      grip.position.lerp(rest,1-reach);
+      grip.rotation.set(tilt-.17*(1-reach),0,turn,'XYZ');
+      grip.morphTargetInfluences[0]=open;
+      const exposure=.72*ramp(grip.position.y-surfaceY,-.17,.12)+.28*ramp(camera.position.y-surfaceY,-.14,.15);
+      grip.material.color.lerpColors(submergedTint,daylight,exposure);
+      wrist.set(0,-.080,-.069).applyQuaternion(grip.quaternion).add(grip.position);
+
+      // Two-link arm. The elbow bends out and down; the shoulder can reach forward
+      // slightly when the next rung is just beyond the usual arm span.
+      shoulder.set(side*.19,-.23,.035).applyQuaternion(heading).add(camera.position);
+      axis.subVectors(wrist,shoulder);
+      const distance=Math.max(.001,axis.length()); axis.multiplyScalar(1/distance);
+      const upperLength=.315, foreLength=.255;
+      const protract=Math.min(.085,Math.max(0,distance-.555));
+      shoulder.addScaledVector(axis,protract);
+      const span=Math.max(.001,distance-protract);
+      const along=span>=upperLength+foreLength ? span-foreLength :
+        (upperLength*upperLength-foreLength*foreLength+span*span)/(2*span);
+      pole.set(side*.90,-.80,.35).applyQuaternion(heading);
+      pole.addScaledVector(axis,-pole.dot(axis)).normalize();
+      elbow.copy(shoulder).addScaledVector(axis,along)
+        .addScaledVector(pole,Math.sqrt(Math.max(0,upperLength*upperLength-along*along)));
+      placeSleeve(upper,shoulder,elbow);
+      placeSleeve(sleeve,elbow,wrist);
     }
     wetGlass(t,w,h,reducedMotion);
   }
@@ -10359,32 +10471,28 @@ function createGearBrief(T, onOpen, onClose) {
     canvas.focus({preventScroll:true});
   }
   el('boardAction').onclick=useLadder;
-  // Eye heights follow individual pulls. Cross the stern rail through its central opening.
-  const climbStops=[[.20,-.57],[.38,-.04],[.52,.46],[.64,1.02],[.75,1.55],[.88,2.17],[1,2.44]];
   function climbLadder(dt) {
     entryAge+=dt;
-    const t=clamp(entryAge/5.2,0,1), p=camera.position;
-    const reach=smooth(t/.20), landing=smooth((t-.72)/.28);
+    const t=clamp(entryAge/5.65,0,1), p=camera.position;
+    const reach=smooth(t/.195), landing=smooth((t-.80)/.20);
+    const startHeight=clamp(entryFrom.y-reef.surfaceY,-.51,.16);
+    const shallow=entryFrom.y-reef.surfaceY>-.20;
     yaw=entryYaw+faceAngle(entryYaw,Math.PI)*reach;
-    pitch=mix(entryPitch,.09,reach)-.52*smooth((t-.46)/.30)+.28*landing;
+    pitch=mix(entryPitch,shallow?-.19:-.045,reach)
+      -(shallow?.21:.35)*smooth((t-.38)/.39)+.25*landing;
     p.x=mix(entryFrom.x,ladder.x,reach);
-    const approachZ=ladder.z-.54;
-    p.z=mix(entryFrom.z,approachZ,reach)+.17*smooth((t-.20)/.53)+.10*smooth((t-.62)/.13)
-      +(7.36-approachZ-.27)*smooth((t-.75)/.25);
-    const firstRung=climbStops[0][1], lastRung=climbStops[climbStops.length-1][1];
-    const gripHeight=Math.max(firstRung,entryFrom.y-reef.surfaceY);
-    p.y=mix(entryFrom.y,reef.surfaceY+gripHeight,reach);
-    for(let i=1;i<climbStops.length;i++){
-      const [begin,low]=climbStops[i-1],[end,high]=climbStops[i];
-      if(t>begin&&t<=end){
-        const height=mix(low,high,smooth((t-begin)/(end-begin)));
-        p.y=reef.surfaceY+mix(gripHeight,lastRung,(height-firstRung)/(lastRung-firstRung));
-        break;
-      }
-    }
-    const sway=reduced.matches?0:.009*Math.sin((t-.2)*Math.PI*9)*Math.sin(Math.PI*clamp((t-.2)/.64,0,1));
+    const approachZ=ladder.z-.43;
+    p.z=mix(entryFrom.z,approachZ,reach)+.075*smooth((t-.23)/.36)
+      +.145*smooth((t-.56)/.20)+.34*smooth((t-.745)/.145)
+      +(7.36-approachZ-.56)*smooth((t-.845)/.155);
+    // Overlapping weight transfers keep the eye moving while the hands change holds.
+    p.y=mix(entryFrom.y,reef.surfaceY+startHeight,reach)
+      +(.10-startHeight)*smooth((t-.22)/.22)+.42*smooth((t-.36)/.20)
+      +.45*smooth((t-.49)/.20)+.42*smooth((t-.61)/.17)
+      +.45*smooth((t-.735)/.17)+(startY-reef.surfaceY-1.84)*smooth((t-.815)/.185);
+    const sway=reduced.matches?0:.006*Math.sin((t-.22)*Math.PI*9)*Math.sin(Math.PI*clamp((t-.22)/.63,0,1));
     camera.rotation.set(pitch,yaw,sway,'YXZ');
-    boardingVisuals.update(t,canvas.width,canvas.height,reduced.matches);
+    boardingVisuals.update(t,canvas.width,canvas.height,reduced.matches,shallow);
     if(t===1){
       returned=true;deckCue='';walkingToGate=false;deckLevel='lower';deckRoute=[];gait=stepDistance=0;boardingVisuals.clear();
       clearInput();resetPeek();hands.style.transform='';changeLocation('deck');deckPrompt();
