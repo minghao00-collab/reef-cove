@@ -303,6 +303,36 @@ kbd{border:1px solid #b5d8d36b;padding:0 4px;font:10px ui-monospace,monospace}
   background-repeat: no-repeat;
 }
 #briefView { position: absolute; inset: 0; display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+#gearBrief:is([data-item="tank"],[data-item="regulator"]) #briefView { cursor: grab; touch-action: none; }
+#gearBrief:is([data-item="tank"],[data-item="regulator"]) #briefView:active { cursor: grabbing; }
+#gearBrief:is([data-item="tank"],[data-item="regulator"]) .brief-card { width: min(900px,100%); }
+#gearBrief:is([data-item="tank"],[data-item="regulator"]) .brief-details { grid-template-rows: auto auto 1fr auto; gap: 12px; }
+#briefParts { display: flex; flex-wrap: wrap; gap: 5px; }
+#briefParts button {
+  padding: 4px 8px; min-height: 32px; border: 1px solid #739489; color: #ecf2df;
+  background: #1c4348; font: inherit; font-size: 13px; line-height: 1.25;
+}
+#briefParts button[aria-pressed="true"] { color: #ffedba; border-color: #e9cc89; box-shadow: inset 0 -2px #e9cc89; }
+#briefPartCopy { margin: 0; color: #f4ebce; font-size: 14px; line-height: 1.55; }
+#briefPin {
+  position: absolute; z-index: 1; width: 12px; height: 12px; box-sizing: border-box;
+  transform: translate(-50%,-50%); border: 2px solid #ffe299; border-radius: 50%;
+  box-shadow: 0 0 0 1.5px #264442; pointer-events: none;
+}
+#briefPin span {
+  position: absolute; left: 12px; bottom: 11px; padding: 2px 6px;
+  background: #163638f0; color: #fff2c9; border: 1px solid #e2ca8d; white-space: nowrap;
+  font-size: 12px; line-height: 1.4;
+}
+#briefPin.label-left span { left: auto; right: 12px; }
+#briefPin.label-below span { bottom: auto; top: 12px; }
+#gearBrief:has(#briefZoom[aria-pressed="true"]) #briefPin { visibility: hidden; }
+#briefZoom {
+  position: absolute; left: 10px; bottom: 10px; z-index: 2; min-height: 32px;
+  padding: 4px 9px; background: #163638ef; border: 1px solid #d6cfaa;
+  color: #fff1c7; font-size: 12px;
+}
+#gearBrief [hidden] { display: none; }
 .brief-details { display: grid; grid-template-rows: 1fr auto; gap: 20px; padding: 22px clamp(16px,3vw,34px) 22px 12px; }
 .brief-caption { align-self: center; }
 .brief-position { display: flex; align-items: center; gap: 9px; margin: 0; color: #e8d399; font-size: 12px; font-weight: 650; }
@@ -333,6 +363,9 @@ kbd{border:1px solid #b5d8d36b;padding:0 4px;font:10px ui-monospace,monospace}
   #briefCopy { font-size: 13px; line-height: 1.5; }
   .brief-actions { gap: 6px; }
   .brief-actions button { min-height: 40px; padding: 5px 11px; font-size: 13px; }
+  #gearBrief:is([data-item="tank"],[data-item="regulator"]) .brief-details { gap: 7px; }
+  #briefParts button { min-height: 28px; padding: 3px 6px; font-size: 12px; }
+  #briefPartCopy { font-size: 12px; line-height: 1.45; }
 }
 
 #reefMinimap{
@@ -410,23 +443,13 @@ kbd{border:1px solid #b5d8d36b;padding:0 4px;font:10px ui-monospace,monospace}
 .map-bar h2{margin:0;color:#f5e2b2;font-size:18px;letter-spacing:.08em}
 #diveMapFrame{display:block;flex:1;min-height:0;width:100%;border:0;background:#163539}
 .map-bar h2{margin-right:auto}
-.dive-destinations{display:flex;align-items:center;gap:8px;padding:7px 16px;background:#193c40;border-bottom:1px solid #58756c;flex:none}
-.dive-destinations .route-label{font-size:12px;color:#d4e0cf;white-space:nowrap}
-.dive-destinations button{display:flex;align-items:center;gap:9px;padding:5px 9px;min-height:32px;border:1px solid #a4af91;background:#22464a;color:#f9ecd2;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.dive-destinations button:not(:disabled):hover{background:#365755;border-color:#efd398}
-.dive-destinations button[aria-current="location"]:not(:focus-visible){background:#e4d09e;border-color:#e4d09e;color:#243f40}
-.dive-destinations small{font-size:10px;color:#f4cf8c}.dive-destinations button[aria-current="location"]:not(:focus-visible) small{color:#41594e}
-.dive-destinations button:focus-visible{outline:2px solid #ffe2a1;outline-offset:2px;background:#395d56;color:#fff4ce}
-.dive-destinations .route-keys{font-size:11px;color:#e0e6c9;white-space:nowrap}
-@media(pointer:coarse),(max-width:720px){.route-keys{display:none}}
 #siteChart{display:block;flex:1 1 0;width:100%;height:0;min-height:0;background:#102f37}
-#siteChart[hidden],#diveMapFrame[hidden]{display:none}
+#siteChart[hidden],#siteChartToggle[hidden],#diveMapFrame[hidden]{display:none}
 @media(max-height:500px),(max-width:800px){
   #diveMapDialog{inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
   .map-bar{padding:4px 10px}.map-bar h2{font-size:15px}.map-return,#mapToggle{min-height:32px}
-  .dive-destinations{padding:3px 10px;gap:6px}.dive-destinations button{font-size:12px}
 }
-@media(pointer:coarse){.map-return,#mapToggle,.dive-destinations button{min-height:42px}.map-return kbd,#mapToggle kbd{display:none}}
+@media(pointer:coarse){.map-return,#mapToggle{min-height:42px}.map-return kbd,#mapToggle kbd{display:none}}
 #diveMapDialog.voyaging{inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:#11383e}
 #diveMapDialog.voyaging>:not(#voyagePanel){display:none}
 #diveMapDialog.landing{display:block;position:fixed;z-index:20}
@@ -452,6 +475,21 @@ kbd{border:1px solid #b5d8d36b;padding:0 4px;font:10px ui-monospace,monospace}
 #tankWarning[data-level="critical"],#tankWarning[data-level="empty"]{--alarm:#ff947f}
 #tankWarning strong{display:block;color:var(--alarm);font-size:14px}
 #tankWarningAction{font-size:13px}
+#practiceHud{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;pointer-events:none}
+#practiceHud strong{font-size:15px;letter-spacing:normal;color:#f4f2df}
+#practiceHud .guide-head{flex-wrap:wrap;row-gap:0;margin-bottom:3px}
+#practiceCount{font-variant-numeric:tabular-nums}
+#practiceSkip{pointer-events:auto;min-height:36px;white-space:nowrap}
+#dive[data-at-surface="true"]:not(:has(#tankWarning:not([hidden]))) #practiceHud{display:grid}
+#dive:has(#practiceHud:not([hidden]))>.guide{display:none}
+#dive[data-location="deck"] #practiceTray:has(#practiceHud:not([hidden])){position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:var(--bottom-edge);display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:none}
+#dive[data-location="deck"] #practiceTray #practiceHud:not([hidden]){position:static;display:grid;width:auto;max-width:440px;transform:none;margin:0}
+#practiceTray:has(#practiceHud:not([hidden])) #boatPanel{display:contents}
+#practiceTray:has(#practiceHud:not([hidden])) #boatPanel>:not(#boatAction),
+#dive:not([data-location="deck"]) #practiceTray #boatAction,
+#dive:is([data-location="entry"],[data-location="boarding"]) #practiceHud,
+#dive:has(#moveHelp[open]) #practiceTray #practiceHud{display:none}
+@media(pointer:coarse){#practiceSkip{min-height:44px}}
 #tankWarningValue{margin-left:.55em;white-space:nowrap;font-variant-numeric:tabular-nums}
 #pressure[data-level="low"] #pressureValue{fill:#72511f}
 #pressure:is([data-level="critical"],[data-level="empty"]) #pressureValue{fill:#893325}
@@ -511,11 +549,20 @@ kbd{border:1px solid #b5d8d36b;padding:0 4px;font:10px ui-monospace,monospace}
     <span id="ladderHint"></span>
     <canvas id="reefMinimap" role="img" aria-label="水下小地图" hidden></canvas>
   </div>
+  <div id="practiceTray">
+  <aside id="practiceHud" class="guide" data-step="" aria-label="操作练习" hidden>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="guide-head">操作练习 <span id="practiceCount"></span><strong id="practiceTitle"></strong></div>
+      <p id="practiceInstruction"></p>
+    </div>
+    <button type="button" id="practiceSkip">跳过练习</button>
+  </aside>
   <aside id="boatPanel" class="boatPanel">
     <span class="boatKicker">潜导</span><h2 id="boatTitle">从船尾出发</h2>
     <p id="boatMessage" aria-live="polite">我在水面等你。沿甲板走到船尾的开口。</p>
     <button type="button" id="boatAction" aria-keyshortcuts="Enter"><span id="boatActionLabel">走到船尾</span> <kbd aria-hidden="true">回车</kbd></button>
   </aside>
+  </div>
   <div class="touchMove" id="stick" role="group" aria-label="左右转身，向前踢蹼，向后减速"><b></b></div>
   <div class="touchMove" id="levels"><button id="rise" type="button">上浮</button><button id="sink" type="button">下潜</button></div>
   <aside id="tankWarning" aria-hidden="true" hidden>
@@ -575,13 +622,17 @@ kbd{border:1px solid #b5d8d36b;padding:0 4px;font:10px ui-monospace,monospace}
     <div class="brief-body">
       <div class="brief-figure">
         <canvas id="briefView" aria-hidden="true"></canvas>
+        <div id="briefPin" aria-hidden="true" hidden><span></span></div>
+        <button type="button" id="briefZoom" aria-pressed="false" hidden>放大部件</button>
       </div>
       <div class="brief-details">
         <div class="brief-caption" aria-live="polite" aria-atomic="true">
-          <p class="brief-position"><span>装备</span> <span id="briefCount">1 / 4</span></p>
+          <p class="brief-position"><span>装备</span> <span id="briefCount">01 / 05</span></p>
           <h3 id="briefName"></h3>
           <p id="briefCopy"></p>
         </div>
+        <div id="briefParts" role="group" aria-label="选择要认识的部件" hidden></div>
+        <p id="briefPartCopy" aria-live="polite" hidden></p>
         <div class="brief-actions">
           <button type="button" id="briefPrevious" disabled>上一件</button>
           <button type="button" id="briefNext">下一件</button>
@@ -615,12 +666,6 @@ kbd{border:1px solid #b5d8d36b;padding:0 4px;font:10px ui-monospace,monospace}
     <button id="siteChartToggle" class="map-return" type="button" aria-controls="siteChart">本潜点</button>
     <button id="mapClose" class="map-return" type="button" autofocus><span id="mapReturnLabel">返回甲板</span> <kbd>Esc</kbd></button>
   </div>
-  <nav id="diveDestinations" class="dive-destinations" aria-label="选择可玩的潜点">
-    <span class="route-label">选择潜点</span>
-    <button type="button" data-dive-site="garden"><span>珊瑚花园</span><small>当前</small></button>
-    <button type="button" data-dive-site="holchan"><span>伯利兹 · 霍尔陈水道</span><small>前往 ›</small></button>
-    <small class="route-keys">方向键选点 · 回车确认</small>
-  </nav>
   <iframe id="diveMapFrame" title="潜区海图与鱼类资料"></iframe>
   <canvas id="siteChart" hidden role="img" aria-label="珊瑚花园俯视图"></canvas>
   <section id="voyagePanel" hidden>
@@ -688,75 +733,84 @@ dialog{color:#24463f;background:#f3e7c8;padding:20px 22px 18px;border:3px solid 
 @media(max-width:560px){.wrap{width:94.5%}.brand{font-size:15px;gap:7px}.count{gap:6px;font-size:10px}.intro{align-items:center;gap:5px}h1{font-size:26px}.filter{gap:3px}.filter label{display:none}.filter select{font-size:12px;min-height:30px;padding:4px 14px 4px 6px}.map-frame{padding:2px}.map-tools{min-height:36px;padding:3px 4px 0;font-size:10px}.legend{gap:8px}.map-window{aspect-ratio:1.72}.pin:not(.active) .label{display:none}.pin .label{font-size:10px}.pin .buoy{transform:scale(.83);transform-origin:bottom center}.index{grid-template-columns:repeat(2,minmax(0,1fr))}.site{min-height:42px}.site .thumb{width:34px;height:27px}.card{display:block}.card .art{height:123px;min-height:0;margin:4px 4px 0}.art canvas{object-fit:fill}.index-head small{font-size:10px}.card h2{font-size:25px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 .map-frame{container-type:inline-size}@container(max-width:620px){.pin:not(.active):not(:focus-visible) .label{display:none}.pin .label{pointer-events:none}}
+.catalog-group{margin:0 0 13px}
+.catalog-title{display:flex;align-items:center;gap:7px;margin:0 0 7px;font-size:14px;color:#c2ded3}.catalog-title small{font-weight:400;color:#b5c9c2;font-size:11px}
+.status-dot{width:9px;height:9px;display:inline-block;flex:none;background:#86debd;border:1px solid #a8f0d0;box-shadow:1px 1px #315f56}
+.status-dot.planned{background:transparent;border:2px solid #a6bcb6;box-shadow:none}
+#openSites{grid-template-columns:repeat(2,minmax(0,1fr))}
+.site[data-status=open]{background:#244b49;border-color:#749e8d}.site[data-status=open][aria-pressed=true]{background:#31574e;border-color:#efcc87}
+.site[data-site=redsea] small{color:#efcd8c}.pin[data-status=open] .buoy::after{background:linear-gradient(#e6ffca 0 25%,#80e5b0 25% 60%,#3cb39c 60%)}
+.pin[data-status=planned] .buoy::before{background:#c3d0bf}.pin[data-status=planned] .buoy::after{background:#294f56}.pin[data-status=planned] .buoy i{background:#b8c6b9}
+.pin.active .buoy{filter:drop-shadow(1px 1px 0 #102e37) drop-shadow(0 -1px 0 #fff1b3)}
+.pin.harbour{left:9px;bottom:9px;margin:0;top:auto;width:auto;height:27px;display:flex;align-items:center;gap:3px;padding:3px 6px 3px 3px;background:#133a40ed;border:1px solid #8daea4}
+.pin.harbour .buoy{position:relative;left:auto;bottom:auto;width:13px;height:16px}.pin.harbour .leader{display:none}
+.pin.harbour .label{position:static;border:0;box-shadow:none;background:transparent;color:#d0e7ca;padding:0}.pin.harbour.active{border-color:#f5d79a}.pin.harbour.active .label{color:#ffe6a6}
+.place-line{display:flex;align-items:center;justify-content:space-between;gap:8px}.atlas-status{white-space:nowrap;border:1px solid #a3a995;padding:2px 6px;font-size:11px;font-weight:700;color:#556454}
+.card[data-status=open] .atlas-status{background:#d2e4c9;border-color:#87a98d;color:#295c4f}
+.card[data-site=redsea] .atlas-status{background:#f0dca9;color:#775829;border-color:#bfa26d}
+#atlasTravel{display:block;text-align:center;padding:9px 10px;margin:0 15px 14px;background:#245954;color:#fff1c6;text-decoration:none;border:1px solid #153e3e;box-shadow:inset 0 -2px #163e3b;font-weight:700;font-size:14px}
+#atlasTravel:hover{background:#306d64}.map-tools .legend{gap:12px}
+.site[aria-current=location] small::after{content:' · 你在这里';color:#c6e4a6}
+@media(min-width:771px) and (min-height:521px){
+  .card{position:sticky;top:8px;display:flex;flex-direction:column;max-height:calc(100dvh - 145px)}
+  html[data-embedded] .card{max-height:calc(100dvh - 64px)}
+  .card .art,#atlasTravel{flex:none}.card .paper{min-height:0;overflow:auto}
+}
+@media(max-width:770px){.catalog-group{margin-bottom:10px}.catalog-title{font-size:13px}.card .fish-list{grid-template-columns:repeat(2,minmax(0,1fr))}.fish{grid-template-columns:27px minmax(0,1fr);gap:4px;min-height:36px}.fish canvas{width:27px}.fish em,.fish .arrow{display:none}}
+@media(min-width:561px) and (max-width:770px) and (min-height:521px){#atlasTravel{grid-column:2}}
+@media(min-width:560px) and (max-height:520px){
+  header{height:36px}.brand canvas{height:26px;width:29px}main.wrap{width:97%;padding:6px 0 10px}.intro{margin:0 0 6px}.intro h1{font-size:24px}
+  .filter select{min-height:27px;padding:2px 6px}.layout{grid-template-columns:minmax(0,1.45fr) minmax(218px,1fr);gap:9px}.map-frame{padding:2px}
+  .catalog-group{margin-bottom:6px}.catalog-title{font-size:12px;margin-bottom:4px}.catalog-title small{font-size:10px}
+  .index{gap:4px}.site{min-height:36px;padding:3px 5px;gap:5px}.site strong{font-size:12px}.site .thumb{height:25px;width:31px}.site .thumb canvas{width:29px;height:auto}.site small{font-size:10px;margin:0}
+  .card{display:flex;flex-direction:column;position:sticky;top:3px;max-height:calc(100dvh - 88px)}
+  html[data-embedded] .card{max-height:calc(100dvh - 48px)}
+  .card .art{flex:none;height:48px;min-height:0;margin:3px 3px 0}.card .art canvas{object-fit:cover}.art .mode{left:5px;top:4px;font-size:10px;padding:1px 4px}
+  .card .paper{padding:7px 9px;min-height:0;overflow-y:auto;overscroll-behavior-y:contain}.place,.local{font-size:11px}.atlas-status{font-size:10px;padding:1px 4px}
+  .card h2{font-size:20px;margin:2px 0}.card .story{font-size:12px;line-height:1.4;margin:4px 0 6px}.card h3{font-size:12px;margin:0;padding-top:5px}
+  .card .fish-list{grid-template-columns:repeat(2,minmax(0,1fr))}.card .fish{grid-template-columns:23px minmax(0,1fr);padding:2px 0;gap:3px;min-height:28px}.card .fish canvas{width:23px}.card .fish b{font-size:11px}.card .fish em,.card .fish .arrow{display:none}
+  #atlasTravel{flex:none;margin:4px 7px 6px;padding:6px 8px;min-height:32px;font-size:12px}.map-tools{min-height:29px;padding:2px;font-size:10px}
+}
+@container(max-width:620px){.pin[data-status=open]:not(.active):not(:focus-visible) .label{display:block}}
 &lt;/style&gt;&lt;style&gt;
 body&gt;header,.intro h1{display:none}
-main.wrap{width:96%;padding:12px 0 20px}
-.intro{align-items:center;margin:0 0 10px}
-#visit-holchan{margin:5px 0 8px;padding:6px 12px;min-height:34px;background:#245659;color:#fff1c9;border:1px solid #214645;font-family:inherit;font-weight:700;cursor:pointer}
-#visit-holchan:disabled{background:#d4d8bc;color:#40594b;border-color:#98a68b;cursor:default}
-@media(pointer:coarse){#visit-holchan{min-height:42px}}
-@media (min-width:560px) and (max-height:490px){
-  main.wrap{width:97%;padding:5px 0 10px}
-  .layout{grid-template-columns:minmax(0,1.7fr) minmax(200px,1fr);gap:9px}
-  .intro{margin-bottom:5px}.filter select{min-height:29px;padding:3px 8px}
-  .card{display:block}.card .art{height:72px;min-height:0;margin:3px 3px 0}.art canvas{object-fit:fill}
-  .paper{padding:8px 10px}.card h2{font-size:21px}.index-head{margin:9px 0 5px}
-  .site{min-height:40px}.card .story{margin:5px 0 7px}
-}
+main.wrap{padding-top:clamp(6px,1.3vh,14px)}
+.intro{align-items:center;margin-bottom:8px}
 &lt;/style&gt;
 &lt;script&gt;
-window.addEventListener('keydown', event =&gt; {
-  if (event.isComposing || event.metaKey || event.ctrlKey || event.altKey) return;
-  const escape = event.key === 'Escape';
-  const references = document.getElementById('references');
-  // The chart viewport and basin selector retain their native navigation.
-  if(!references?.open&amp;&amp;['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)
-      &amp;&amp;!event.target.closest?.('#map,select,input,textarea')){
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    if(!event.repeat)parent.postMessage({type:'reef-site-step',key:event.key},'*');
-    return;
+document.addEventListener('DOMContentLoaded',()=&gt;{
+  document.querySelector('.intro').prepend(document.getElementById('coverage'));
+});
+window.addEventListener('message',event=&gt;{
+  if(event.source===parent&amp;&amp;event.data?.type==='reef-current-site'){
+    window.setAtlasContext?.(event.data.site,event.data.focus===true);
   }
-  if (!escape &amp;&amp; event.key.toLowerCase() !== 'm' &amp;&amp; event.code !== 'KeyM') return;
+});
+window.addEventListener('keydown',event=&gt;{
+  if(event.isComposing||event.metaKey||event.ctrlKey||event.altKey)return;
+  const escape=event.key==='Escape';
+  if(!escape&amp;&amp;event.key.toLowerCase()!=='m'&amp;&amp;event.code!=='KeyM')return;
   event.preventDefault();
   event.stopImmediatePropagation();
-  if (event.repeat) return;
-  if (escape &amp;&amp; references?.open) references.close();
-  else parent.postMessage('reef-atlas-close', '*');
-}, true);
-
-document.addEventListener('DOMContentLoaded', () =&gt; {
-  document.querySelector('.intro').prepend(document.getElementById('coverage'));
-  document.querySelector('.legend span').lastChild.textContent = '选中潜区';
-  const holchan=document.querySelector('#pins button[data-site="belize"]');
-  const visit=document.createElement('button');
-  visit.id='visit-holchan';visit.type='button';visit.textContent='前往霍尔陈水道 ›';
-  visit.setAttribute('aria-label','前往霍尔陈水道的甲板');
-  visit.addEventListener('click',()=&gt;parent.postMessage('reef-visit-holchan','*'));
-  document.getElementById('local').after(visit);
-  const sync=()=&gt;{visit.hidden=holchan.getAttribute('aria-pressed')!=='true';};
-  new MutationObserver(sync).observe(holchan,{attributes:true,attributeFilter:['aria-pressed']});
-  sync();
-  window.addEventListener('message',event=&gt;{
-    if(event.source!==parent||event.data?.type!=='reef-current-site')return;
-    const here=event.data.site==='holchan';
-    visit.disabled=here;
-    visit.textContent=here?'当前潜点 · 霍尔陈水道':'前往霍尔陈水道 ›';
-    visit.setAttribute('aria-label',here?'霍尔陈水道，当前潜点':'前往霍尔陈水道的甲板');
-    if(here)selectRegion(holchan.dataset.site,false,false);
-  });
-});
+  if(event.repeat)return;
+  const references=document.getElementById('references');
+  if(references?.open)references.close();
+  else parent.postMessage('reef-atlas-close','*');
+},true);
 &lt;/script&gt;
 &lt;/head&gt;
 &lt;body&gt;&lt;header&gt;&lt;div class="wrap mast"&gt;&lt;div class="brand"&gt;&lt;canvas id="logo" width="36" height="32" aria-hidden="true"&gt;&lt;/canvas&gt;礁湾初潜&lt;/div&gt;&lt;span class="count" id="coverage"&gt;&lt;/span&gt;&lt;/div&gt;&lt;/header&gt;
-&lt;main class="wrap"&gt;&lt;div class="intro"&gt;&lt;h1&gt;世界潜水地图&lt;/h1&gt;&lt;div class="filter"&gt;&lt;label for="basin"&gt;筛选海域&lt;/label&gt;&lt;select id="basin" aria-label="筛选海域"&gt;&lt;option value="all"&gt;全部海域&lt;/option&gt;&lt;option value="pacific"&gt;太平洋&lt;/option&gt;&lt;option value="indian"&gt;印度洋及红海&lt;/option&gt;&lt;option value="caribbean"&gt;加勒比海&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;/div&gt;
-&lt;div class="layout"&gt;&lt;section aria-label="潜区位置和索引"&gt;&lt;div class="map-frame"&gt;&lt;div class="map-window" id="map" aria-label="世界潜区海图"&gt;&lt;div class="geography" id="geography"&gt;&lt;canvas id="chart" aria-label="像素世界海岸图"&gt;&lt;/canvas&gt;&lt;/div&gt;&lt;div class="pins" id="pins"&gt;&lt;/div&gt;&lt;/div&gt;
-&lt;div class="map-tools"&gt;&lt;div class="legend"&gt;&lt;span&gt;&lt;i class="key sel"&gt;&lt;/i&gt;当前潜区&lt;/span&gt;&lt;span&gt;&lt;i class="key"&gt;&lt;/i&gt;其他潜区&lt;/span&gt;&lt;/div&gt;&lt;div class="zoom"&gt;&lt;button id="minus" aria-label="缩小地图"&gt;−&lt;/button&gt;&lt;span id="zoom-level" class="mono"&gt;1×&lt;/span&gt;&lt;button id="plus" aria-label="放大地图"&gt;＋&lt;/button&gt;&lt;button id="home" aria-label="重置地图视野"&gt;全图&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
-&lt;div class="index-head"&gt;&lt;h2&gt;潜区索引&lt;/h2&gt;&lt;small&gt;选择浮标或潜区卡片&lt;/small&gt;&lt;/div&gt;&lt;div class="index" id="index"&gt;&lt;/div&gt;&lt;/section&gt;
+&lt;main class="wrap"&gt;&lt;div class="intro"&gt;&lt;h1&gt;世界潜水地图&lt;/h1&gt;&lt;div class="filter"&gt;&lt;label for="basin"&gt;筛选海域&lt;/label&gt;&lt;select id="basin" aria-label="筛选海域"&gt;&lt;option value="all"&gt;全部海域&lt;/option&gt;&lt;option value="original"&gt;原创新手海域&lt;/option&gt;&lt;option value="pacific"&gt;太平洋&lt;/option&gt;&lt;option value="indian"&gt;印度洋及红海&lt;/option&gt;&lt;option value="caribbean"&gt;加勒比海&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class="layout"&gt;&lt;section id="index" aria-label="潜点位置和目录"&gt;
+&lt;section class="catalog-group"&gt;&lt;h2 class="catalog-title"&gt;&lt;i class="status-dot"&gt;&lt;/i&gt;可前往 &lt;small&gt;选点后查看详情并出发&lt;/small&gt;&lt;/h2&gt;&lt;div class="index" id="openSites"&gt;&lt;/div&gt;&lt;/section&gt;
+&lt;section class="catalog-group"&gt;&lt;h2 class="catalog-title"&gt;&lt;i class="status-dot planned"&gt;&lt;/i&gt;筹备中 &lt;small&gt;可查看潜点和鱼类&lt;/small&gt;&lt;/h2&gt;&lt;div class="index" id="plannedSites"&gt;&lt;/div&gt;&lt;/section&gt;
+&lt;div class="map-frame"&gt;&lt;div class="map-window" id="map" aria-label="世界潜区海图"&gt;&lt;div class="geography" id="geography"&gt;&lt;canvas id="chart" aria-label="像素世界海岸图"&gt;&lt;/canvas&gt;&lt;/div&gt;&lt;div class="pins" id="pins"&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class="map-tools"&gt;&lt;div class="legend"&gt;&lt;span&gt;&lt;i class="status-dot"&gt;&lt;/i&gt;可前往&lt;/span&gt;&lt;span&gt;&lt;i class="status-dot planned"&gt;&lt;/i&gt;筹备中&lt;/span&gt;&lt;/div&gt;&lt;div class="zoom"&gt;&lt;button id="minus" aria-label="缩小地图"&gt;−&lt;/button&gt;&lt;span id="zoom-level" class="mono"&gt;1×&lt;/span&gt;&lt;button id="plus" aria-label="放大地图"&gt;＋&lt;/button&gt;&lt;button id="home" aria-label="重置地图视野"&gt;全图&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/section&gt;
 &lt;section id="details" class="card" aria-labelledby="place-name"&gt;&lt;div class="art"&gt;&lt;canvas id="habitat" aria-label="当地代表鱼类像素示意"&gt;&lt;/canvas&gt;&lt;span class="mode" id="mode"&gt;&lt;/span&gt;&lt;/div&gt;
-&lt;div class="paper"&gt;&lt;div class="place" id="country"&gt;&lt;/div&gt;&lt;h2 id="place-name"&gt;&lt;/h2&gt;&lt;div class="local" id="local"&gt;&lt;/div&gt;&lt;p class="story" id="story"&gt;&lt;/p&gt;
+&lt;div class="paper"&gt;&lt;div class="place-line"&gt;&lt;div class="place" id="country"&gt;&lt;/div&gt;&lt;span class="atlas-status" id="atlasStatus"&gt;&lt;/span&gt;&lt;/div&gt;&lt;h2 id="place-name"&gt;&lt;/h2&gt;&lt;div class="local" id="local"&gt;&lt;/div&gt;&lt;p class="story" id="story"&gt;&lt;/p&gt;
 &lt;h3&gt;代表鱼类 &lt;small&gt;点选查看&lt;/small&gt;&lt;/h3&gt;&lt;div class="fish-list" id="fish-list"&gt;&lt;/div&gt;&lt;p class="note" id="fish-note"&gt;&lt;/p&gt;&lt;p class="season" id="season"&gt;&lt;/p&gt;
-&lt;div class="card-foot"&gt;&lt;span class="coords mono" id="coords"&gt;&lt;/span&gt;&lt;button id="sources" class="source-btn"&gt;查看资料来源&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;/section&gt;&lt;/div&gt;
+&lt;div class="card-foot"&gt;&lt;span class="coords mono" id="coords"&gt;&lt;/span&gt;&lt;button id="sources" class="source-btn"&gt;查看资料来源&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;a id="atlasTravel" hidden&gt;&lt;/a&gt;&lt;/section&gt;&lt;/div&gt;
 &lt;/main&gt;
 &lt;dialog id="references"&gt;&lt;div class="dialog-top"&gt;&lt;h2 id="source-title"&gt;资料来源&lt;/h2&gt;&lt;form method="dialog"&gt;&lt;button autofocus&gt;关闭&lt;/button&gt;&lt;/form&gt;&lt;/div&gt;&lt;ul id="source-list"&gt;&lt;/ul&gt;&lt;p&gt;坐标为观察区域的近似位置。卡片收录当地有记录的代表鱼类，实际遇见的种类和数量会随季节、潮汐与水况变化。&lt;/p&gt;&lt;p style="margin-top:9px"&gt;海图采用 Natural Earth 的&lt;a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/" target="_blank" rel="noopener"&gt;陆地轮廓&lt;/a&gt;和&lt;a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-bathymetry/" target="_blank" rel="noopener"&gt;海深数据&lt;/a&gt;，陆地配色参考 &lt;a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/" target="_blank" rel="noopener"&gt;NASA Blue Marble&lt;/a&gt;。&lt;/p&gt;&lt;/dialog&gt;
 &lt;script&gt;/* Physical coastline and SRTM-based depth bands from Natural Earth 1:10m. Terrain tones are interpreted
@@ -922,6 +976,9 @@ function fishSprite(species) {
     if(/surgeon|unicornfish/.test(name)){body='#809fa5';shade='#4b7586';gleam='#b4c4ad';}
     if(redSnapper){body='#bf7158';shade='#8d4f48';gleam='#d99a78';accent='#a55f49';}
     if(grunt){body='#e7c35b';shade='#b68d42';gleam='#fae891';accent='#dfac3d';}
+    if(/anthias/.test(name)){body='#ef8958';shade='#c76752';gleam='#ffc285';accent='#ea9999';}
+    if(/chromis/.test(name)){body='#6dc9af';shade='#428b91';gleam='#b4e3be';accent='#87ccbd';}
+    if(/horse-eye jack/.test(name)){body='#9fb9bd';shade='#6c8b93';gleam='#d9ddcf';accent='#d8c165';}
     if(bluefin){body='#8fb6b6';shade='#497c92';gleam='#d9e3ce';accent='#4189b1';}
     const upper=slender?21:tall?9:16,lower=slender?31:tall?41:36;
     if(bluefin){
@@ -998,17 +1055,21 @@ function drawHabitat(canvas,region,featured) {
 }
 &lt;/script&gt;
 &lt;script&gt;
-const regions=[{"id":"raja","name":"拉贾安帕特","country":"印度尼西亚","basin":"太平洋","lat":-0.56,"lon":130.69,"habitat":"海峡珊瑚礁","description":"丹皮尔海峡横穿群岛。克里岛东端的礁坡迎着海流，礁顶有成群游鱼，珊瑚间还藏着身体扁平的礁鱼。","species":[{"name":"乌尾鮗鱼群","en":"Fusiliers","type":"school","note":"鱼体细长、尾鳍分叉，成群游在礁坡上方。"},{"name":"蝴蝶鱼","en":"Butterflyfishes","type":"butterfly","note":"身体侧扁，吻部突出，常在珊瑚枝旁穿梭。"},{"name":"甜唇鱼","en":"Sweetlips","type":"reef","note":"唇厚而醒目，可在礁体旁观察它们缓慢摆动胸鳍。"}],"sources":[{"title":"印度尼西亚国家旅游局 · 拉贾安帕特潜点","url":"https://www.indonesia.travel/id/id/travel-ideas/adventure/mau-wisata-ke-raja-ampat-ini-8-spot-menyelam-terbaiknya"},{"title":"印度尼西亚国家旅游局 · 丹皮尔海峡","url":"https://www.indonesia.travel/id/id/destination/maluku-papua/southwest-papua/diving-raja-ampat"}],"season":"先看礁坡上方集群游动的鱼，再转向珊瑚旁寻找蝴蝶鱼和甜唇鱼。","mode":"潜水"},{"id":"maldives","name":"哈尼法鲁湾","country":"马尔代夫","basin":"印度洋","lat":5.17,"lon":73.14,"habitat":"环礁浅湾","description":"芭环礁东侧的浅湾会聚集浮游生物。礁蝠鲼在水中盘旋滤食，有时还能遇到同来觅食的鲸鲨。","species":[{"name":"礁蝠鲼","en":"Reef manta ray","type":"manta","note":"宽大的胸鳍如双翼，聚食时常跟随前一条盘旋。"},{"name":"鲸鲨","en":"Whale shark","type":"shark","note":"宽头、白色斑点。湾内有摄食记录，出现较偶然。"}],"sources":[{"title":"马尔代夫蝠鲼保护项目 · 哈尼法鲁湾","url":"https://www.maldivesmantaconservation.org/protected-areas"},{"title":"芭环礁生物圈保护区 · 哈尼法鲁保护区管理规定","url":"https://broffice.gov.mv/en/images/downloads/Hanifaru%20Regulation%20unofficial%20translation.PDF"},{"title":"马尔代夫保护区 · 哈尼法鲁保护行动计划","url":"https://protectedareas.environment.gov.mv/storage/uploads/7jqJ6xq5/efr0ibbu.pdf"}],"season":"西南季风期间较有机会看见蝠鲼聚食，潮汐和浮游生物密度会影响当天的鱼况。湾内仅限浮潜。","mode":"浮潜"},{"id":"redsea","name":"穆罕默德角","country":"埃及","basin":"红海","lat":27.73,"lon":34.26,"habitat":"珊瑚峭壁","description":"西奈半岛南端，鲨鱼礁和约兰达礁的峭壁直落深蓝。朝礁壁外望去，夏季有机会遇见密集的笛鲷群。","species":[{"name":"双斑笛鲷","en":"Bohar snapper","type":"school","note":"红褐色的笛鲷在繁殖期可聚成大片鱼群。"},{"name":"金梭鱼类","en":"Barracudas","type":"school","note":"尖吻、细长的身形，在开阔水域能列队游动。"},{"name":"燕鱼类","en":"Batfishes","type":"reef","note":"身体高而侧扁，成群转向时宽阔的体侧很醒目。"}],"sources":[{"title":"埃及潜水与水上运动商会 · 穆罕默德角鱼群","url":"https://www.cdws.travel/downloads/magazine/issue7.pdf#page=30"},{"title":"潜水员警报网络 · 红海实地潜水记录","url":"https://dan.org/alert-diver/article/the-egyptian-red-sea/"},{"title":"IUCN 绿色名录 · 穆罕默德角国家公园","url":"https://iucngreenlist.org/sites/ras-mohammed-national-park/"}],"season":"夏季可见双斑笛鲷繁殖聚群，规模随日期而变。","mode":"水肺潜水"},{"id":"gbr","name":"大堡礁","country":"澳大利亚","basin":"太平洋","lat":-14.67,"lon":145.66,"habitat":"外海带状礁","description":"昆士兰外海的带状礁狭长相连。北部十号礁的 Cod Hole 以大型石斑鱼闻名，礁区也生活着苏眉等大型礁鱼。","species":[{"name":"土豆石斑鱼","en":"Potato cod","type":"cod","note":"体侧布满深色大斑块，是 Cod Hole 的代表鱼。"},{"name":"波纹唇鱼","en":"Humphead wrasse","type":"wrasse","note":"也叫苏眉。成鱼前额隆起，厚嘴唇轮廓清楚。"},{"name":"双斑笛鲷","en":"Two-spot red snapper","type":"school","note":"可集群在礁区游动，成鱼体色偏红。"}],"sources":[{"title":"昆士兰州旅游局 · Cod Hole 潜点","url":"https://www.queensland.com/au/en/things-to-do/attractions/p-56b2658b2880253d74c4dd30-cod-hole-dive-site"},{"title":"大堡礁海洋公园管理局 · 代表海洋动物","url":"https://www.gbrmpa.gov.au/learn/animals/great-8"},{"title":"詹姆斯库克大学 · Cod Hole 现场资料","url":"https://researchonline.jcu.edu.au/2078/2/02whole.pdf#page=158"}],"season":"辨认大型礁鱼时，石斑鱼看体侧斑块，成年苏眉看隆起的前额。","mode":"潜水"},{"id":"belize","name":"霍尔陈海洋保护区","country":"伯利兹","basin":"加勒比海","lat":17.87,"lon":-88.0,"habitat":"堡礁水道与海草床","description":"堡礁中天然形成的缺口连通礁内外，蓝仿石鲈会成群穿过水道。南面的鲨鳐巷则可以观察贴近海底的鲨和魟。","species":[{"name":"蓝仿石鲈","en":"Bluestriped grunt","type":"school","note":"黄色体侧带细蓝纹，保护区的水道里有成群记录。"},{"name":"护士鲨","en":"Nurse shark","type":"shark","note":"身体褐色、口前有短须，可在鲨鳐巷的浅水区观察。"},{"name":"南方魟","en":"Southern stingray","type":"ray","note":"菱形的身体拖着细长尾巴，常沿着沙底滑行。"}],"sources":[{"title":"伯利兹渔业部 · 霍尔陈海洋保护区","url":"https://fisheries.gov.bz/hcmr/"},{"title":"霍尔陈保护区管理计划 · 水道鱼类记录","url":"https://www.obapao.org/sites/default/files/2021-02/Hol%20Chan%20_MR_MP_%202019-2024.pdf#page=23"}],"season":"在霍尔陈水道找石鲈群，再到鲨鳐巷留意沙底。","mode":"浮潜／水肺潜水"},{"id":"galapagos","name":"加拉帕戈斯群岛","country":"厄瓜多尔","basin":"东太平洋","lat":1.68,"lon":-92.0,"habitat":"外洋火山岛","description":"达尔文岛与沃尔夫岛是群岛北部的两座火山岛。水下岩台外侧陡然变深，双髻鲨群会沿着岛缘游过。","species":[{"name":"路氏双髻鲨","en":"Scalloped hammerhead","type":"hammerhead","note":"横展的头部像一把锤子，在岛边的蓝水里可成群出现。"},{"name":"鲸鲨","en":"Whale shark","type":"shark","note":"宽头、背上布满浅色斑点。达尔文岛是它迁徙途中的停留点。"},{"name":"蓝鳍鲹","en":"Bluefin trevally","type":"trevally","note":"蓝色尾鳍醒目，是北部两岛水下调查记录到的掠食鱼。"}],"sources":[{"title":"查尔斯·达尔文基金会 · 两岛鲨群的季节变化","url":"https://www.darwinfoundation.org/en/news/all-news-stories/cold-currents-big-predators-the-seasonal-pulse-of-predatory-fish-and-sharks-in-the-northern-galapagos-islands-of-darwin-and-wolf/"},{"title":"IUCN 鲨鱼专家组 · 达尔文—沃尔夫重要鲨鳐区","url":"https://sharkrayareas.org/portfolio-item/darwin-wolf-isra/"},{"title":"PeerJ · 达尔文岛与沃尔夫岛水下鱼类调查","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC4867720/"}],"season":"调查发现冷季能观察到更多双髻鲨。鲸鲨多在迁徙途中短暂停留。","mode":"水肺潜水"}];
+const regions=[{"id":"garden","name":"珊瑚花园","country":"原创潜点","basin":"新手海域","habitat":"海葵浅礁","mode":"水肺潜水","description":"跟潜导从船尾游向主礁，小丑鱼在海葵的触手间探头。向西北绕到枝礁，抬头能看见拟花鮨和蓝绿雀鲷在鹿角珊瑚上方游动。","species":[{"name":"小丑鱼","en":"Clownfish","type":"clownfish","note":"留意主礁海葵间一闪一闪的橙白条纹。"},{"name":"蝴蝶鱼","en":"Butterflyfish","type":"butterfly","note":"扁平的黄色身影在礁缘成对游动。"},{"name":"拟花鮨","en":"Anthias","type":"school","note":"小群橙色拟花鮨在西侧枝礁上方来回转向。"},{"name":"蓝绿雀鲷","en":"Blue-green chromis","type":"school","note":"蓝绿色的小鱼聚在枝珊瑚旁。"},{"name":"乌尾鲗","en":"Fusilier","type":"school","note":"沿主礁往北，细长的乌尾鲗会成群穿过中层水域。"}],"season":"适合第一次船潜。跟随潜导的手势，在海葵旁辨认小丑鱼。","sources":[]},{"id":"belize","name":"霍尔陈水道","country":"伯利兹","basin":"加勒比海","lat":17.87,"lon":-88.0,"habitat":"堡礁水道与海草床","description":"堡礁间的水道从沙坪通向外海。沿船尾往北游，南方魟会贴着浅沙滑过；再往前，马眼鲹群从两面礁壁之间掠过。","species":[{"name":"南方魟","en":"Southern stingray","type":"ray","note":"菱形的身体拖着细长尾巴，常沿着沙底滑行。"},{"name":"蓝仿石鲈","en":"Bluestriped grunt","type":"school","note":"黄色体侧带细蓝纹，在水道两侧的礁缘成群游动。"},{"name":"八带笛鲷","en":"Schoolmaster snapper","type":"school","note":"黄色鱼鳍很醒目，身侧带有浅色竖纹。"},{"name":"马眼鲹","en":"Horse-eye jack","type":"trevally","note":"银色鱼群穿过开阔水道，转身时露出叉形尾鳍。"}],"sources":[{"title":"伯利兹渔业部 · 霍尔陈海洋保护区","url":"https://fisheries.gov.bz/hcmr/"},{"title":"霍尔陈保护区管理计划 · 水道鱼类记录","url":"https://www.obapao.org/sites/default/files/2021-02/Hol%20Chan%20_MR_MP_%202019-2024.pdf#page=23"}],"season":"先沿船尾往北找魟鱼沙坪，再绕到西侧海扇坡或东侧脑珊瑚台。","mode":"水肺潜水"},{"id":"redsea","name":"穆罕默德角","country":"埃及","basin":"红海","lat":27.73,"lon":34.26,"habitat":"珊瑚峭壁","description":"鲨鱼礁外的峭壁直落深蓝，夏季可见密集的笛鲷群。沿礁来到约兰达礁，还能发现约兰达号遗落的卫浴货物。","species":[{"name":"双斑笛鲷","en":"Bohar snapper","type":"school","note":"红褐色的笛鲷在繁殖期可聚成大片鱼群。"},{"name":"金梭鱼类","en":"Barracudas","type":"school","note":"尖吻、细长的身形，在开阔水域能列队游动。"},{"name":"燕鱼类","en":"Batfishes","type":"reef","note":"身体高而侧扁，成群转向时宽阔的体侧很醒目。"}],"sources":[{"title":"埃及潜水与水上运动商会 · 约兰达号","url":"https://cdws.travel/wreck-diving/jolanda"},{"title":"埃及潜水与水上运动商会 · 穆罕默德角鱼群","url":"https://www.cdws.travel/downloads/magazine/issue7.pdf#page=30"},{"title":"潜水员警报网络 · 红海实地潜水记录","url":"https://dan.org/alert-diver/article/the-egyptian-red-sea/"},{"title":"IUCN 绿色名录 · 穆罕默德角国家公园","url":"https://iucngreenlist.org/sites/ras-mohammed-national-park/"}],"season":"夏季可见双斑笛鲷繁殖聚群，规模随日期而变。","mode":"水肺潜水"},{"id":"galapagos","name":"加拉帕戈斯群岛","country":"厄瓜多尔","basin":"东太平洋","lat":1.68,"lon":-92.0,"habitat":"外洋火山岛","description":"达尔文岛与沃尔夫岛是群岛北部的两座火山岛。水下岩台外侧陡然变深，双髻鲨群会沿着岛缘游过。","species":[{"name":"路氏双髻鲨","en":"Scalloped hammerhead","type":"hammerhead","note":"横展的头部像一把锤子，在岛边的蓝水里可成群出现。"},{"name":"鲸鲨","en":"Whale shark","type":"shark","note":"宽头、背上布满浅色斑点。达尔文岛是它迁徙途中的停留点。"},{"name":"蓝鳍鲹","en":"Bluefin trevally","type":"trevally","note":"蓝色尾鳍醒目，是北部两岛水下调查记录到的掠食鱼。"}],"sources":[{"title":"查尔斯·达尔文基金会 · 两岛鲨群的季节变化","url":"https://www.darwinfoundation.org/en/news/all-news-stories/cold-currents-big-predators-the-seasonal-pulse-of-predatory-fish-and-sharks-in-the-northern-galapagos-islands-of-darwin-and-wolf/"},{"title":"IUCN 鲨鱼专家组 · 达尔文—沃尔夫重要鲨鳐区","url":"https://sharkrayareas.org/portfolio-item/darwin-wolf-isra/"},{"title":"PeerJ · 达尔文岛与沃尔夫岛水下鱼类调查","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC4867720/"}],"season":"调查发现冷季能观察到更多双髻鲨。鲸鲨多在迁徙途中短暂停留。","mode":"水肺潜水"},{"id":"raja","name":"拉贾安帕特","country":"印度尼西亚","basin":"太平洋","lat":-0.56,"lon":130.69,"habitat":"海峡珊瑚礁","description":"丹皮尔海峡横穿群岛。克里岛东端的礁坡迎着海流，礁顶有成群游鱼，珊瑚间还藏着身体扁平的礁鱼。","species":[{"name":"乌尾鮗鱼群","en":"Fusiliers","type":"school","note":"鱼体细长、尾鳍分叉，成群游在礁坡上方。"},{"name":"蝴蝶鱼","en":"Butterflyfishes","type":"butterfly","note":"身体侧扁，吻部突出，常在珊瑚枝旁穿梭。"},{"name":"甜唇鱼","en":"Sweetlips","type":"reef","note":"唇厚而醒目，可在礁体旁观察它们缓慢摆动胸鳍。"}],"sources":[{"title":"印度尼西亚国家旅游局 · 拉贾安帕特潜点","url":"https://www.indonesia.travel/id/id/travel-ideas/adventure/mau-wisata-ke-raja-ampat-ini-8-spot-menyelam-terbaiknya"},{"title":"印度尼西亚国家旅游局 · 丹皮尔海峡","url":"https://www.indonesia.travel/id/id/destination/maluku-papua/southwest-papua/diving-raja-ampat"}],"season":"先看礁坡上方集群游动的鱼，再转向珊瑚旁寻找蝴蝶鱼和甜唇鱼。","mode":"潜水"},{"id":"gbr","name":"大堡礁","country":"澳大利亚","basin":"太平洋","lat":-14.67,"lon":145.66,"habitat":"外海带状礁","description":"昆士兰外海的带状礁狭长相连。北部十号礁的 Cod Hole 以大型石斑鱼闻名，礁区也生活着苏眉等大型礁鱼。","species":[{"name":"土豆石斑鱼","en":"Potato cod","type":"cod","note":"体侧布满深色大斑块，是 Cod Hole 的代表鱼。"},{"name":"波纹唇鱼","en":"Humphead wrasse","type":"wrasse","note":"也叫苏眉。成鱼前额隆起，厚嘴唇轮廓清楚。"},{"name":"双斑笛鲷","en":"Two-spot red snapper","type":"school","note":"可集群在礁区游动，成鱼体色偏红。"}],"sources":[{"title":"昆士兰州旅游局 · Cod Hole 潜点","url":"https://www.queensland.com/au/en/things-to-do/attractions/p-56b2658b2880253d74c4dd30-cod-hole-dive-site"},{"title":"大堡礁海洋公园管理局 · 代表海洋动物","url":"https://www.gbrmpa.gov.au/learn/animals/great-8"},{"title":"詹姆斯库克大学 · Cod Hole 现场资料","url":"https://researchonline.jcu.edu.au/2078/2/02whole.pdf#page=158"}],"season":"辨认大型礁鱼时，石斑鱼看体侧斑块，成年苏眉看隆起的前额。","mode":"潜水"},{"id":"maldives","name":"哈尼法鲁湾","country":"马尔代夫","basin":"印度洋","lat":5.17,"lon":73.14,"habitat":"环礁浅湾","description":"芭环礁东侧的浅湾会聚集浮游生物。礁蝠鲼在水中盘旋滤食，有时还能遇到同来觅食的鲸鲨。","species":[{"name":"礁蝠鲼","en":"Reef manta ray","type":"manta","note":"宽大的胸鳍如双翼，聚食时常跟随前一条盘旋。"},{"name":"鲸鲨","en":"Whale shark","type":"shark","note":"宽头、白色斑点。湾内有摄食记录，出现较偶然。"}],"sources":[{"title":"马尔代夫蝠鲼保护项目 · 哈尼法鲁湾","url":"https://www.maldivesmantaconservation.org/protected-areas"},{"title":"芭环礁生物圈保护区 · 哈尼法鲁保护区管理规定","url":"https://broffice.gov.mv/en/images/downloads/Hanifaru%20Regulation%20unofficial%20translation.PDF"},{"title":"马尔代夫保护区 · 哈尼法鲁保护行动计划","url":"https://protectedareas.environment.gov.mv/storage/uploads/7jqJ6xq5/efr0ibbu.pdf"}],"season":"西南季风期间较有机会看见蝠鲼聚食，潮汐和浮游生物密度会影响当天的鱼况。湾内仅限浮潜。","mode":"浮潜"}];
 const $ = id =&gt; document.getElementById(id);
+if(parent!==window)document.documentElement.dataset.embedded='true';
 const sites = {
+  garden:{label:'珊瑚花园',spot:'海葵主礁与西侧枝礁',basin:'original',side:'harbour',game:'garden'},
   raja:{label:'拉贾安帕特',spot:'克里角 · 丹皮尔海峡',basin:'pacific',side:'left'},
   gbr:{label:'大堡礁',spot:'Cod Hole · 北部带状礁',basin:'pacific',side:'left lower'},
   redsea:{label:'穆罕默德角',spot:'鲨鱼礁与约兰达礁',basin:'indian',side:'left'},
   maldives:{label:'哈尼法鲁湾',spot:'芭环礁',basin:'indian',side:'left'},
   galapagos:{label:'加拉帕戈斯',spot:'达尔文岛与沃尔夫岛',basin:'pacific',side:'left lower'},
-  belize:{label:'霍尔陈',spot:'霍尔陈水道与鲨鳐巷',basin:'caribbean',side:''}
+  belize:{label:'霍尔陈水道',spot:'魟鱼沙坪与堡礁水道',basin:'caribbean',side:'',game:'holchan'}
 };
-const coords=r=&gt;Math.abs(r.lat).toFixed(2)+'°'+(r.lat&lt;0?'S':'N')+' / '+Math.abs(r.lon).toFixed(2)+'°'+(r.lon&lt;0?'W':'E');
+const coords=r=&gt;r.id==='garden'?'原创海域':Math.abs(r.lat).toFixed(2)+'°'+(r.lat&lt;0?'S':'N')+' / '+Math.abs(r.lon).toFixed(2)+'°'+(r.lon&lt;0?'W':'E');
+const statusOf=id=&gt;sites[id].game?'open':'planned';
+const statusLabel=id=&gt;sites[id].game?'可前往':id==='redsea'?'下一站 · 筹备中':'筹备中';
 function element(tag,className,text){
   const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;
 }
@@ -1025,7 +1086,8 @@ function logo(){
   const colors={w:'#eadab6',l:'#fff3d8',r:'#db795c',y:'#e7c481',s:'#94bdaf',t:'#589c97',g:'#7aa59a',m:'#1c4546'};
   rows.forEach((row,y)=&gt;[...row].forEach((p,x)=&gt;{if(colors[p]){c.fillStyle=colors[p];c.fillRect(x*1.7|0,1+y*2,2,2);}}));
 }
-let selected=regions.find(r=&gt;r.id===location.hash.slice(1))||regions.find(r=&gt;r.id==='raja');
+let selected=regions.find(r=&gt;r.id===location.hash.slice(1))||regions.find(r=&gt;r.id==='garden');
+let currentGame=null;
 let filtered='all', zoomLevel=1, offsetX=0,offsetY=0,drag=null;
 const markers=new Map(),cards=new Map(),allowed=r=&gt;filtered==='all'||sites[r.id].basin===filtered;
 const clamp=(v,min,max)=&gt;Math.min(max,Math.max(min,v));
@@ -1045,6 +1107,7 @@ function positionMap(){
     offsets.set(a,[spread*dx/d,spread*dy/d]);offsets.set(b,[-spread*dx/d,-spread*dy/d]);
   }
   for(const r of regions){
+    if(r.id==='garden'){markers.get(r.id).hidden=!allowed(r);continue;}
     const [u,v]=projectAtlas(r.lon,r.lat),pin=markers.get(r.id);
     const [sx,sy]=offsets.get(r.id)||[0,0],stem=pin.querySelector('.leader');
     pin.style.left=(u*w*zoomLevel+offsetX+sx)+'px';pin.style.top=(v*h*zoomLevel+offsetY+sy)+'px';
@@ -1057,6 +1120,7 @@ function positionMap(){
   area.classList.toggle('zoomed',zoomLevel&gt;1);
 }
 function centerOn(r){
+  if(r.id==='garden'){positionMap();return;}
   const box=$('map'),[u,v]=projectAtlas(r.lon,r.lat);
   offsetX=box.clientWidth*(.5-u*zoomLevel);offsetY=box.clientHeight*(.5-v*zoomLevel);positionMap();
 }
@@ -1070,18 +1134,28 @@ function showFish(index){
   $('habitat').setAttribute('aria-label',selected.name+' · '+sp.name+'像素示意');
 }
 function showDetails(){
-  const r=selected;
+  const r=selected,s=sites[r.id],status=statusOf(r.id),here=!!s.game&amp;&amp;currentGame===s.game;
+  $('details').dataset.site=r.id;$('details').dataset.status=status;
+  $('atlasStatus').textContent=here?'当前潜点 · 已开放':statusLabel(r.id);
   $('country').textContent=r.country+'  /  '+r.basin;$('place-name').textContent=r.name;
   $('local').textContent=sites[r.id].spot+' · '+r.habitat;
   $('mode').textContent=r.id==='maldives'?'湾内仅限浮潜':r.mode==='潜水'?'水肺潜水':r.mode;
   $('story').textContent=r.description;
   $('season').replaceChildren(element('b',null,'观察提示'),document.createTextNode(r.season));
-  $('coords').textContent=coords(r);$('fish-list').replaceChildren();
+  $('coords').textContent=coords(r);$('sources').hidden=!r.sources.length;$('fish-list').replaceChildren();
   r.species.forEach((sp,i)=&gt;{
     const b=element('button','fish'),words=element('span');words.append(element('b',null,sp.name),element('em',null,sp.en));
     b.type='button';b.append(icon(sp),words,element('span','arrow','›'));b.addEventListener('click',()=&gt;showFish(i));$('fish-list').append(b);
   });
+  const travel=$('atlasTravel');
+  travel.hidden=!s.game;
+  if(s.game){
+    travel.dataset.diveSite=s.game;
+    travel.href='礁湾初潜·三维船潜.html?site='+s.game;
+    travel.textContent=here?'返回当前潜点':'前往'+r.name+' ›';
+  }else{delete travel.dataset.diveSite;travel.removeAttribute('href');}
   showFish(0);
+  $('details').querySelector('.paper').scrollTop=0;
 }
 function selectRegion(id,fromMap=false,save=true){
   selected=regions.find(r=&gt;r.id===id);
@@ -1089,22 +1163,62 @@ function selectRegion(id,fromMap=false,save=true){
     const on=r.id===id,pin=markers.get(r.id),card=cards.get(r.id);
     pin.classList.toggle('active',on);pin.setAttribute('aria-pressed',String(on));
     card.setAttribute('aria-pressed',String(on));card.hidden=!allowed(r);
+    const here=!!sites[r.id].game&amp;&amp;currentGame===sites[r.id].game;
+    for(const control of [pin,card]){
+      if(here)control.setAttribute('aria-current','location');else control.removeAttribute('aria-current');
+    }
   }
+  $('openSites').parentElement.hidden=!regions.some(r=&gt;sites[r.id].game&amp;&amp;allowed(r));
+  $('plannedSites').parentElement.hidden=!regions.some(r=&gt;!sites[r.id].game&amp;&amp;allowed(r));
   showDetails();if(zoomLevel&gt;1)centerOn(selected);else positionMap();
   if(save &amp;&amp; location.hash.slice(1)!==id){try{history.replaceState(null,'','#'+id);}catch{}}
-  if(fromMap&amp;&amp;matchMedia('(max-width:770px)').matches)$('details').scrollIntoView({block:'start',behavior:'instant'});
+  if(fromMap&amp;&amp;getComputedStyle(document.querySelector('.layout')).gridTemplateColumns.split(' ').length===1)$('details').scrollIntoView({block:'start',behavior:'instant'});
 }
+function setAtlasContext(game,focus=false){
+  currentGame=game||null;
+  const id=regions.find(r=&gt;game&amp;&amp;sites[r.id].game===game)?.id||'garden';
+  filtered=$('basin').value='all';
+  zoomLevel=1;offsetX=offsetY=0;
+  selectRegion(id,false,false);
+  if(focus)cards.get(id).focus({preventScroll:true});
+}
+function stepAtlasSelection(step){
+  const available=[...cards.keys()].filter(id=&gt;!cards.get(id).hidden);
+  const i=available.indexOf(selected.id);
+  const id=available[(i+step+available.length)%available.length];
+  selectRegion(id);
+  cards.get(id).focus({preventScroll:true});
+}
+$('atlasTravel').addEventListener('click',event=&gt;{
+  if(window.parent===window)return;
+  event.preventDefault();
+  const site=sites[selected.id].game;
+  if(site)parent.postMessage({type:'reef-visit-site',site},'*');
+});
 function buildIndex(){
   for(const r of regions){
     const s=sites[r.id],pin=element('button','pin '+s.side);
-    pin.type='button';pin.dataset.site=r.id;pin.title=r.country+' · '+r.name;pin.setAttribute('aria-label',pin.title);
-    const buoy=element('span','buoy');buoy.append(element('i'));pin.append(element('i','leader'),buoy,element('span','label',s.label));
+    const status=statusOf(r.id),state=statusLabel(r.id);
+    pin.type='button';pin.dataset.site=r.id;pin.dataset.status=status;pin.title=r.country+' · '+r.name+'，'+state;pin.setAttribute('aria-label',pin.title);
+    const buoy=element('span','buoy');buoy.append(element('i'));
+    pin.append(element('i','leader'),buoy,element('span','label',(r.id==='garden'?'原创 · ':'')+s.label));
     pin.addEventListener('click',()=&gt;selectRegion(r.id,true));markers.set(r.id,pin);$('pins').append(pin);
-    const card=element('button','site'),thumb=element('span','thumb'),words=element('span');card.type='button';card.dataset.site=r.id;
-    thumb.append(icon(r.species[0]));words.append(element('strong',null,s.label),element('small',null,r.country));card.append(thumb,words);
-    card.addEventListener('click',()=&gt;selectRegion(r.id,true));cards.set(r.id,card);$('index').append(card);
+    const card=element('button','site'),thumb=element('span','thumb'),words=element('span');
+    card.type='button';card.dataset.site=r.id;card.dataset.status=status;card.setAttribute('aria-label',s.label+'，'+state+'，查看潜点');
+    thumb.append(icon(r.species[0]));words.append(element('strong',null,s.label),element('small',null,r.id==='redsea'?'下一站 · 埃及红海':r.country));
+    card.append(thumb,words);
+    card.addEventListener('click',event=&gt;{
+      selectRegion(r.id,true);
+      if(event.detail===0)(s.game?$('atlasTravel'):$('fish-list').querySelector('button')).focus();
+    });
+    cards.set(r.id,card);$(s.game?'openSites':'plannedSites').append(card);
   }
 }
+document.addEventListener('keydown',event=&gt;{
+  if(!event.target.closest('.site,.pin,#atlasTravel')||event.altKey||event.ctrlKey||event.metaKey)return;
+  const step={ArrowRight:1,ArrowLeft:-1,ArrowUp:-1,ArrowDown:1}[event.key];
+  if(step){event.preventDefault();stepAtlasSelection(step);}
+});
 $('basin').addEventListener('change',e=&gt;{
   filtered=e.target.value;zoomLevel=1;offsetX=offsetY=0;
   selectRegion(allowed(selected)?selected.id:regions.find(allowed).id);
@@ -1133,7 +1247,8 @@ window.addEventListener('hashchange',()=&gt;{
   if(!allowed(candidate)){filtered='all';$('basin').value='all';}selectRegion(candidate.id,false,false);
 });
 logo();drawAtlas($('chart'));buildIndex();selectRegion(selected.id,false,false);
-$('coverage').textContent=new Set(regions.map(r=&gt;r.country)).size+' 个国家 · '+regions.length+' 处潜区';
+const openCount=regions.filter(r=&gt;sites[r.id].game).length;
+$('coverage').textContent=openCount+' 处可前往 · '+(regions.length-openCount)+' 处筹备中';
 new ResizeObserver(positionMap).observe(viewport);document.documentElement.dataset.ready='true';
 
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
@@ -1472,9 +1587,6 @@ function createReefMinimap(canvas,site,siteId,ladder) {
   const closeButton = document.getElementById('mapClose');
   const chartButton=document.getElementById('siteChartToggle'), chart=document.getElementById('siteChart');
   const title=document.getElementById('diveMapTitle');
-  const destinations=document.getElementById('diveDestinations');
-  const siteButtons=[...destinations.querySelectorAll('button[data-dive-site]')];
-  const siteSteps={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1};
   const sites={
     garden:{name:'珊瑚花园',intro:'主礁的海葵丛里，小丑鱼在触手间探头。'},
     holchan:{name:'霍尔陈水道',intro:'伯利兹的堡礁间，南方魟沿着沙道贴底而游。'}
@@ -1552,18 +1664,10 @@ function createReefMinimap(canvas,site,siteId,ladder) {
   new ResizeObserver(drawChart).observe(chart);
 
   let choosingAtStart=window.location.hash==='#choose-site';
-  function paintDestinations(){
-    for(const button of siteButtons){
-      const id=button.dataset.diveSite,here=id===currentSite&&!choosingAtStart;
-      if(here)button.setAttribute('aria-current','location');else button.removeAttribute('aria-current');
-      button.querySelector('small').textContent=here?'当前':'前往 ›';
-      button.setAttribute('aria-label',here?sites[id].name+'，当前潜点，返回游戏':'前往'+sites[id].name+'的甲板');
+  function syncAtlas(){
+    if(dialog.open&&!frame.hidden&&!sailingTo){
+      frame.contentWindow.postMessage({type:'reef-current-site',site:choosingAtStart?null:currentSite,focus:true},'*');
     }
-  }
-  function focusSite(step=0){
-    let index=siteButtons.indexOf(document.activeElement);
-    if(index<0||!step)index=siteButtons.findIndex(button=>button.dataset.diveSite===currentSite);
-    siteButtons[(index+step+siteButtons.length)%siteButtons.length].focus({preventScroll:true});
   }
   function restoreMap(){
     cancelAnimationFrame(voyageFrame);
@@ -1597,7 +1701,6 @@ function createReefMinimap(canvas,site,siteId,ladder) {
     if(!arrivalTimer)return;
     clearTimeout(arrivalTimer);arrivalTimer=0;
     cancelAnimationFrame(voyageFrame);
-    if(sailingTo===currentSite){restoreMap();close();return;}
     const url=new URL(window.location.href);
     url.searchParams.set('site',sailingTo);
     url.hash='from-'+(choosingAtStart?'dock':currentSite);
@@ -1622,15 +1725,9 @@ function createReefMinimap(canvas,site,siteId,ladder) {
   }
   skip.addEventListener('click',arrive);
   window.addEventListener('pageshow',event=>{
-    if(event.persisted&&sailingTo){restoreMap();focusSite();}
+    if(event.persisted&&sailingTo){restoreMap();syncAtlas();}
   });
-  destinations.addEventListener('click',event=>{
-    const button=event.target.closest('button[data-dive-site]');
-    if(button)travel(button.dataset.diveSite);
-  });
-  frame.addEventListener('load',()=>{
-    frame.contentWindow.postMessage({type:'reef-current-site',site:currentSite},'*');
-  });
+  frame.addEventListener('load',syncAtlas);
 
   function notify(open) {
     toggle.setAttribute('aria-expanded', String(open));
@@ -1641,18 +1738,18 @@ function createReefMinimap(canvas,site,siteId,ladder) {
     const location = stage.dataset.location;
     if (dialog.open || document.getElementById('diveSettings')?.open || toggle.closest('[inert]') || dialog.classList.contains('landing') || portrait.matches || !['deck', 'water'].includes(location)) return;
     document.getElementById('mapReturnLabel').textContent = location === 'deck' ? '返回甲板' : '返回潜水';
+    chartButton.hidden=choosingAtStart;
+    showSite(false);
     dialog.showModal();
     notify(true);
-    drawChart();
     if (!frame.hasAttribute('srcdoc')) {
       frame.srcdoc = document.getElementById('diveMapSource').content.textContent;
-    }
-    focusSite();
+    }else syncAtlas();
   }
 
   function close() {
     if (!dialog.open || sailingTo) return;
-    if(choosingAtStart){choosingAtStart=false;paintDestinations();}
+    choosingAtStart=false;
     dialog.close();
     notify(false);
     document.getElementById('oceanView').focus({ preventScroll: true });
@@ -1666,12 +1763,6 @@ function createReefMinimap(canvas,site,siteId,ladder) {
   });
   window.addEventListener('keydown', event => {
     if (event.isComposing || event.metaKey || event.ctrlKey || event.altKey || document.getElementById('diveSettings')?.open) return;
-    if(dialog.open&&!sailingTo&&Object.hasOwn(siteSteps,event.key)){
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      if(!event.repeat)focusSite(siteSteps[event.key]);
-      return;
-    }
     const isMapKey = event.key.toLowerCase() === 'm' || event.code === 'KeyM';
     if (!isMapKey && !(dialog.open && event.key === 'Escape')) return;
     if (!dialog.open && (portrait.matches || !['deck', 'water'].includes(stage.dataset.location))) return;
@@ -1684,8 +1775,7 @@ function createReefMinimap(canvas,site,siteId,ladder) {
   window.addEventListener('message', event => {
     if(event.source!==frame.contentWindow)return;
     if(event.data==='reef-atlas-close')close();
-    if(event.data==='reef-visit-holchan')travel('holchan');
-    if(dialog.open&&!sailingTo&&event.data?.type==='reef-site-step'&&Object.hasOwn(siteSteps,event.data.key))focusSite(siteSteps[event.data.key]);
+    if(event.data?.type==='reef-visit-site'&&!frame.hidden)travel(event.data.site);
   });
   portrait.addEventListener('change', event => { if (event.matches) close(); });
   window.diveMap = { isOpen: () => dialog.open, open, close,
@@ -1697,7 +1787,6 @@ function createReefMinimap(canvas,site,siteId,ladder) {
     setSite(reef,pose,siteId='garden') {
     site=reef;getDiver=pose;
     currentSite=Object.hasOwn(sites,siteId)?siteId:'garden';
-    paintDestinations();
     const b=reef.bounds;
     chart.setAttribute('aria-label',sites[currentSite].name+'，东西 '+(b.maxX-b.minX)+' 米，南北 '+(b.maxZ-b.minZ)+' 米。'+
       (reef.chartDescription||reef.landmarks.map(mark=>mark.name).join('、')+'。'));
@@ -9260,7 +9349,7 @@ window.openReefPixelDisplay = function openReefPixelDisplay(T, renderer, { extra
 
 </script>
 <script>
-// The four display objects share the dive guide's navy, sea-green and yellow equipment colours.
+// Equipment on the guide's deck. Local +Z faces the initial inspection camera.
 window.createBriefModels = function createBriefModels(T) {
   const root = new T.Group();
   const ink=0x172638, rubber=0x293a49, slate=0x536d78, silver=0xaec5cb, white=0xd9eddf;
@@ -9329,27 +9418,223 @@ window.createBriefModels = function createBriefModels(T) {
   ],.033,32);
   box(mask,ink,0,.05,-.9,.25,.26,.06);
 
-  const air=group(root),tank=group(air);
-  tank.position.x=-.36;
-  const profile=[[.002,-.81],[.235,-.81],[.275,-.76],[.275,.40],[.265,.47],[.228,.55],[.145,.61],[.075,.635],[.002,.635]];
-  mesh(tank,new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),20),silver);
-  cylinder(tank,rubber,0,-.755,0,.292,.280,.12);
-  cylinder(tank,rubber,0,-.17,0,.288,.288,.115);
-  cylinder(tank,teal,0,.315,0,.286,.286,.09);
-  for(const y of [-.12,-.06,0])box(tank,slate,-.038,y+.22,.269,.12,.018,.012);
-  box(tank,slate,0,.69,0,.22,.13,.115);
-  box(tank,silver,0,.78,0,.105,.12,.115);
-  const wheel=cylinder(tank,rubber,-.14,.71,.004,.068,.068,.085);wheel.rotation.z=Math.PI/2;
-  cylinder(tank,slate,.105,.70,0,.086,.086,.10);
-  const route=hose(air,ink,[[-.17,.71,0],[.02,.73,-.03],[.48,.62,-.04],[.73,.36,-.02],
-    [.79,.02,0],[.70,-.17,.08],[.52,-.23,.17]],.036,28);
-  const reg=group(air);reg.position.set(.35,-.23,.20);reg.rotation.z=-.12;
-  disk(reg,ink,0,0,0,.22,.165);disk(reg,slate,0,0,.081,.181,.028);
-  disk(reg,rubber,0,0,.11,.145,.018);disk(reg,gold,0,0,.126,.071,.018);
-  for(const dy of [-.095,-.061,.062,.096])box(reg,ink,0,dy,.131,.114,.013,.013);
-  box(reg,rubber,0,-.135,-.02,.44,.055,.11);
-  box(reg,ink,0,.198,-.08,.13,.13,.11);
-  const pulse=mesh(air,new T.SphereGeometry(.047,8,5),0xffd772);
+  const steel=0x859ca5, chrome=0xd1dfe1, brass=0xbc9864, amber=0xe9ae24;
+  function point(parent,name,x,y,z) {
+    const anchor=group(parent);
+    anchor.name=name; anchor.position.set(x,y,z);
+  }
+  function turned(parent,color,profile,segments=24) {
+    return mesh(parent,new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),segments),color);
+  }
+  function between(parent,color,a,b,r1,r2=r1,sides=16) {
+    const start=new T.Vector3(...a),end=new T.Vector3(...b);
+    const axis=end.clone().sub(start);
+    const obj=mesh(parent,new T.CylinderGeometry(r2,r1,axis.length(),sides),color);
+    obj.position.copy(start.addScaledVector(axis,.5));
+    obj.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),axis.normalize());
+    return obj;
+  }
+  function knob(parent,x,y,z,axis,r,length) {
+    const knob=group(parent);knob.position.set(x,y,z);
+    if(axis==='x') knob.rotation.z=-Math.PI/2;
+    else knob.rotation.x=Math.PI/2;
+    turned(knob,ink,[[0,-length/2],[r*.82,-length/2],[r,-length*.32],
+      [r,length*.32],[r*.82,length/2],[0,length/2]],24);
+    for(let i=0;i<12;i++){
+      const a=i*Math.PI/6;
+      const rib=box(knob,rubber,r*Math.sin(a),0,r*Math.cos(a),r*.18,length*.68,r*.11);
+      rib.rotation.y=a;
+    }
+    return knob;
+  }
+
+  const marking=document.createElement('canvas');marking.width=320;marking.height=176;
+  const mk=marking.getContext('2d');
+  mk.fillStyle='#d9ded4';mk.fillRect(0,0,320,176);
+  mk.fillStyle='#31464a';mk.fillRect(0,0,320,11);
+  mk.font='bold 83px sans-serif';mk.fillText('AIR',28,100);
+  mk.fillStyle='#415558';mk.font='bold 25px sans-serif';mk.fillText('WP 200 BAR',30,144);
+  const markMap=new T.CanvasTexture(marking);markMap.colorSpace=T.SRGBColorSpace;
+  const idMaterial=new T.MeshStandardMaterial({map:markMap,roughness:.72});
+  // Both views use the same DIN valve. Its handwheel and threaded outlet use perpendicular axes.
+  function singleCylinder(parent,anchors) {
+    const bottle=group(parent);
+    const shell=turned(bottle,silver,[[0,-.90],[.20,-.90],[.247,-.886],[.266,-.855],
+      [.270,-.81],[.270,.32],[.266,.38],[.249,.427],[.220,.467],[.170,.501],
+      [.112,.524],[.075,.535],[.071,.557],[0,.557]],36);
+    shell.material=new T.MeshStandardMaterial({color:silver,roughness:.37,metalness:.39});
+    const idPlate=new T.Mesh(new T.CylinderGeometry(.271,.271,.093,18,1,true,-.32,.70),idMaterial);
+    idPlate.position.y=.224;bottle.add(idPlate);
+    turned(bottle,rubber,[[0,-.918],[.246,-.918],[.274,-.90],[.280,-.871],[.281,-.824],
+      [.275,-.817],[.269,-.817]],32);
+    cylinder(bottle,slate,0,.552,0,.076,.076,.020);
+    cylinder(bottle,steel,0,.579,0,.067,.070,.044);
+    cylinder(bottle,chrome,0,.609,0,.082,.066,.043);
+    const valve=group(bottle);valve.position.y=.669;
+    between(valve,steel,[-.105,0,0],[.111,0,0],.069,.073,12);
+    between(valve,chrome,[-.139,0,0],[-.100,0,0],.050,.048,6);
+    between(valve,brass,[-.151,0,0],[-.139,0,0],.031);
+    between(valve,chrome,[.098,0,0],[.176,0,0],.044);
+    knob(valve,.204,0,0,'x',.086,.085);
+    between(valve,steel,[.245,0,0],[.252,0,0],.029);
+    // Revolved socket includes the recessed back and a hollow internally threaded bore.
+    const port=turned(valve,chrome,[[0,-.016],[.072,-.016],[.090,.030],[.091,.102],
+      [.084,.116],[.063,.116],[.059,.106],[.059,.047],[.042,.043],[.042,.035],[0,.035]],32);
+    port.rotation.x=Math.PI/2;
+    disk(valve,ink,0,0,.038,.042,.005);
+    const coil=[];
+    for(let i=0;i<=76;i++){
+      const a=i/76*6*Math.PI;
+      coil.push([.058*Math.cos(a),.058*Math.sin(a),.048+i/76*.052]);
+    }
+    hose(valve,steel,coil,.004,76);
+    if(anchors) {
+      point(bottle,'tank-shell',0,-.09,.27); point(valve,'tank-valve',-.082,-.03,.045);
+      point(valve,'tank-wheel',.228,.025,.068); point(valve,'din-outlet',0,0,.118);
+    }
+    return bottle;
+  }
+  const tank=group(root);
+  singleCylinder(tank,true);
+  tank.scale.setScalar(1.14);
+  tank.position.y=.069;
+
+  const regulator=group(root);
+  const rigBottle=singleCylinder(regulator,false);rigBottle.position.z=-.32;
+  const stage=group(regulator);stage.position.set(0,.669,-.32);
+  between(stage,brass,[0,0,.095],[0,0,.270],.051);
+  knob(stage,0,0,.164,'z',.106,.090);
+  disk(stage,chrome,0,0,.239,.070,.042);
+  // Diaphragm first stage, with a DIN retaining wheel behind the body and four independent occupied ports.
+  const manifold=turned(stage,chrome,[[0,-.095],[.094,-.095],[.143,-.062],[.145,.052],[.128,.086],[0,.086]],12);
+  manifold.position.z=.332;
+  disk(stage,rubber,0,.004,.431,.112,.062);
+  disk(stage,steel,0,.004,.469,.098,.022);
+  disk(stage,ink,0,.004,.482,.075,.015);
+  for(let i=0;i<6;i++){
+    const a=i*Math.PI/3;
+    disk(stage,slate,.049*Math.cos(a),.004+.049*Math.sin(a),.491,.010,.006);
+  }
+  point(stage,'first-stage',0,.014,.50);point(stage,'din-collar',-.085,.028,.172);
+
+  const terminals=[
+    {name:'primary',side:1,y:.709,z:.050,dy:.020,color:ink,r:.024,
+      via:[[.55,.79,.09],[.93,.77,.12],[1.155,.61,.14],[1.20,.41,.21],[1.15,.245,.30],[1.071,.217,.34]]},
+    {name:'octopus',side:1,y:.615,z:-.015,dy:-.025,color:gold,r:.024,
+      via:[[.37,.46,.005],[.395,.20,.045],[.47,-.04,.06],[.69,-.219,.08],
+        [1.09,-.246,.13],[1.19,-.381,.21],[1.15,-.508,.31],[1.038,-.535,.34]]},
+    {name:'inflator',side:-1,y:.709,z:.045,dy:.022,color:rubber,r:.023,
+      via:[[-.48,.796,.12],[-.744,.753,.14],[-.901,.602,.19],[-.89,.427,.23],[-.746,.326,.28],[-.665,.218,.30],[-.665,.132,.30]]},
+    {name:'pressure',side:-1,y:.615,z:-.009,dy:-.021,color:ink,r:.018,
+      via:[[-.55,.48,.006],[-.847,.346,.049],[-1.04,.106,.087],[-1.064,-.113,.139],
+        [-.942,-.241,.212],[-.86,-.32,.26],[-.86,-.395,.26]]}
+  ];
+  for(const line of terminals){
+    const {side,y,z,dy}=line;
+    const p=(x,t)=>[side*x,y+dy*t,z];
+    const start=p(.113,0),nut=p(.169,.38),ferrule=p(.206,.64),strain=p(.258,1);
+    between(regulator,slate,start,nut,line.r*1.8,line.r*1.8,6);
+    between(regulator,chrome,nut,ferrule,line.r*1.54);
+    between(regulator,rubber,ferrule,strain,line.r*1.48,line.r*1.02);
+    hose(regulator,line.color,[strain,...line.via],line.r,52);
+    regulator.children.at(-1).name='hose-'+line.name;
+    if(line.name==='pressure')point(regulator,'hp-port',nut[0],nut[1],nut[2]+.031);
+    if(line.name==='primary')point(regulator,'lp-port',nut[0],nut[1],nut[2]+.035);
+  }
+
+  function secondStage(name,x,y,colour,lead) {
+    const second=group(regulator);second.position.set(x,y,.34);
+    const body=group(second);
+    body.rotation.x=name==='primary-second'?.71:.30;
+    // The inlet stays on the horizontal hose axis as the case tips up to reveal its bite tabs.
+    const shell=turned(body,rubber,[[.050,-.090],[.103,-.082],[.153,-.049],
+      [.172,.012],[.167,.062],[.147,.080],[0,.080]],32);
+    shell.rotation.x=Math.PI/2;shell.scale.z=.91;
+    const bezel=turned(body,colour,[[.141,.064],[.167,.067],[.169,.084],[.159,.100],
+      [.142,.101],[.136,.092],[.141,.064]],32);
+    bezel.rotation.x=Math.PI/2;bezel.scale.z=.91;
+    disk(body,ink,0,0,.084,.140,.017);
+    const cover=new T.Shape();
+    cover.absellipse(0,0,.151,.134,0,Math.PI*2,false,0);
+    for(const side of [-1,1])for(const [y,x1,x2] of [[-.066,.046,.11],[-.024,.051,.132],[.021,.050,.130],[.064,.046,.108]]){
+      const slot=new T.Path();
+      slot.moveTo(side*x1,y-.008);
+      slot.quadraticCurveTo(side*(x1+.035),y-.008,side*x2,y+.005);
+      slot.quadraticCurveTo(side*(x2+.002),y+.019,side*(x2-.008),y+.021);
+      slot.quadraticCurveTo(side*(x1+.022),y+.011,side*x1,y+.008);
+      slot.closePath();cover.holes.push(slot);
+    }
+    mesh(body,new T.ExtrudeGeometry(cover,{depth:.013,bevelEnabled:false,curveSegments:8}),colour,0,0,.092);
+    const pad=turned(body,name==='alternate-second'?amber:rubber,[[0,.101],[.047,.101],
+      [.050,.108],[.042,.123],[.032,.128],[0,.128]],20);
+    pad.rotation.x=Math.PI/2;pad.scale.set(1,1,1.43);
+    for(const y of [-.012,0,.012])box(body,colour,0,y,.129,.036,.004,.004);
+    // Two exhaust outlets below the diaphragm divert bubbles past the diver's cheeks.
+    for(const side of [-1,1]){
+      hose(body,rubber,[[side*.025,-.115,-.039],[side*.095,-.138,-.041],
+        [side*.158,-.139,-.060],[side*.192,-.134,-.091]],.035,14);
+      between(body,ink,[side*.184,-.135,-.078],[side*.194,-.134,-.096],.036);
+    }
+    box(body,rubber,0,-.118,-.044,.101,.052,.077);
+    // Hollow silicone mouthpiece with lip flange and two bite tabs on the diver-facing side.
+    const mouth=group(body);mouth.position.set(0,.058,-.060);mouth.rotation.x=.39;
+    const tube=turned(mouth,ink,[[.080,-.125],[.076,-.096],[.063,-.085],[.060,.017],
+      [.042,.017],[.043,-.096],[.053,-.125],[.080,-.125]],24);
+    tube.rotation.x=Math.PI/2;tube.scale.z=.50;
+    for(const side of [-1,1]) box(mouth,rubber,side*.054,.002,-.146,.032,.031,.070);
+    between(second,slate,[.119,0,0],[.203,0,0],.039,.041,6);
+    between(second,chrome,[.203,0,0],[.249,0,0],.036);
+    between(second,rubber,[.249,0,0],[lead,0,0],.040,.024);
+    point(body,name,0,.008,.13);
+  }
+  secondStage('primary-second',.73,.217,slate,.341);
+  secondStage('alternate-second',.697,-.535,gold,.341);
+
+  // Free end of the buoyancy-compensator hose: sliding sleeve, grip rings and female quick connector.
+  const qd=group(regulator);qd.position.set(-.665,.132,.30);
+  turned(qd,chrome,[[0,-.164],[.048,-.164],[.052,-.149],[.051,-.080],[.037,-.072],
+    [.031,-.038],[.042,-.033],[.041,-.012],[.024,0],[0,0]],16);
+  for(const y of [-.142,-.122,-.103])cylinder(qd,steel,0,y,0,.053,.053,.009);
+  cylinder(qd,ink,0,-.166,0,.033,.033,.006);
+  point(qd,'inflator-qd',0,-.112,.052);
+
+  const gauge=group(regulator);gauge.position.set(-.86,-.63,.26);
+  between(gauge,rubber,[0,.121,0],[0,.180,0],.044);
+  between(gauge,chrome,[0,.170,0],[0,.207,0],.034,.034,6);
+  between(gauge,rubber,[0,.207,0],[0,.235,0],.032,.019);
+  const boot=turned(gauge,ink,[[0,-.072],[.119,-.072],[.147,-.054],[.158,-.024],
+    [.157,.033],[.144,.063],[.130,.063],[0,.045]],32);
+  boot.rotation.x=Math.PI/2;
+  disk(gauge,steel,0,0,.057,.134,.012);
+  disk(gauge,white,0,0,.067,.125,.010);
+  point(gauge,'spg',0,0,.089);
+  const dialCanvas=document.createElement('canvas');
+  dialCanvas.width=dialCanvas.height=384;
+  const ctx=dialCanvas.getContext('2d');
+  ctx.fillStyle='#e3ecd9';ctx.fillRect(0,0,384,384);
+  const center=192;
+  const polar=(r,bar)=>{
+    const a=(138+264*bar/300)*Math.PI/180;
+    return [center+r*Math.cos(a),center+r*Math.sin(a)];
+  };
+  ctx.lineCap='butt';
+  for(let bar=0;bar<=300;bar+=5){
+    const major=bar%50===0;
+    const start=polar(major?118:bar%10===0?134:145,bar),end=polar(159,bar);
+    ctx.beginPath();ctx.moveTo(...start);ctx.lineTo(...end);
+    ctx.lineWidth=major?5:2;ctx.strokeStyle=bar<50?'#b14e41':'#243e46';ctx.stroke();
+    if(major){
+      ctx.fillStyle='#1d303a';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.font='bold 25px sans-serif';ctx.fillText(String(bar),...polar(94,bar));
+    }
+  }
+  ctx.fillStyle='#213945';ctx.font='bold 28px sans-serif';ctx.fillText('bar',192,259);
+  ctx.strokeStyle='#ad4535';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(192,192);
+  ctx.lineTo(...polar(148,190));ctx.stroke();
+  ctx.fillStyle='#203644';ctx.beginPath();ctx.arc(192,192,12,0,Math.PI*2);ctx.fill();
+  const dialMap=new T.CanvasTexture(dialCanvas);dialMap.colorSpace=T.SRGBColorSpace;
+  const dial=new T.Mesh(new T.CircleGeometry(.122,48),new T.MeshBasicMaterial({map:dialMap}));
+  dial.position.z=.073;gauge.add(dial);
 
   const bcd=group(root),wings=[];
   const shoulder=[[.13,.67],[.27,.80],[.44,.76],[.56,.59],[.48,.34],[.43,.10],
@@ -9383,6 +9668,10 @@ window.createBriefModels = function createBriefModels(T) {
   }
   box(bcd,rubber,-.5,-.005,.33,.117,.17,.095);
   box(bcd,gold,-.5,-.05,.384,.068,.044,.02);
+  between(bcd,chrome,[-.555,-.017,.335],[-.584,-.017,.335],.024,.021,6);
+  between(bcd,silver,[-.584,-.017,.335],[-.601,-.017,.335],.014);
+  between(bcd,chrome,[-.601,-.017,.335],[-.624,-.017,.335],.020,.016);
+  between(bcd,ink,[-.624,-.017,.335],[-.625,-.017,.335],.008);
 
   const fins=group(root),ankles=[];
   for(const side of [-1,1]) {
@@ -9401,7 +9690,7 @@ window.createBriefModels = function createBriefModels(T) {
     hose(fin,rubber,[[-.16,-.04,.05],[-.15,.085,-.08],[-.10,.16,-.15],[.10,.16,-.15],[.15,.085,-.08],[.16,-.04,.05]],.025,16);
     box(fin,pale,0,-.35,.13,.075,.027,.012);
   }
-  const objects={mask,air,bcd,fins};
+  const objects={mask,tank,regulator,bcd,fins};
   for(const [id,obj] of Object.entries(objects))obj.name=id;
   let active;
   function show(id) {
@@ -9417,10 +9706,11 @@ window.createBriefModels = function createBriefModels(T) {
       case 'mask':
         mask.rotation.set(.09+.06*Math.cos(phase),-.32+.60*wave,-.045);
         break;
-      case 'air':
-        air.rotation.set(.035,-.13+.10*wave,-.035);
-        pulse.visible=!reducedMotion;
-        pulse.position.copy(route.getPointAt((phase/(2*Math.PI))%1));
+      case 'tank':
+        tank.rotation.set(.06,-.26+.25*wave,0);
+        break;
+      case 'regulator':
+        regulator.rotation.set(.065,-.26+.18*wave,0);
         break;
       case 'bcd':
         bcd.rotation.set(.04,-.22+.15*wave,-.03);
@@ -9445,16 +9735,58 @@ window.createBriefModels = function createBriefModels(T) {
 function createGearBrief(T, onOpen, onClose) {
   const gear = [
     ['mask', '面镜', '看镜片后面那圈柔软的边。它贴着脸，在眼前留出一层空气，让你能在水下看清鱼和珊瑚。'],
-    ['air', '气瓶与呼吸调节器', '跟着亮点看空气走过的路。气瓶里的高压空气经过调节器减压，沿软管送到嘴边，供潜水员呼吸。'],
+    ['tank', '气瓶与瓶阀', '这次潜水用单瓶压缩空气。顺着瓶肩向上看，瓶阀拧在瓶颈上，侧面是手轮。', [
+      ['tank-valve', '瓶阀', '手轮控制瓶阀的开闭。阀体上的出气口供调节器连接。'],
+      ['tank-shell', '瓶身', '圆筒和弧形瓶肩是一体的，内部储存高压空气。瓶内还有多少压力，可以从残压表上读到。'],
+      ['din-outlet', 'DIN 出气口', '看阀体正面带内螺纹的圆孔。下一件装备的一级头通过 DIN 接头拧入这里。']
+    ]],
+    ['regulator', '呼吸调节器', '瓶阀接一级头，高压空气在这里降为中压。主、备二级头各接一条中压软管，吸气时按周围水压供气。', [
+      ['first-stage', '一级头', '拧在瓶阀 DIN 出气口上的金属件就是一级头。LP 口输出中压，分别供给两只二级头和背心充气管。HP 口连通瓶内高压，供残压表测量。'],
+      ['primary-second', '主二级头', '潜水员含住背面的咬嘴。吸气时阀门按需供气，呼气时空气从下方排气阀排出。按下正面的排气按钮，气流能排走壳内积水。'],
+      ['alternate-second', '备用二级头', '这套装备把备用二级头和它的中压软管做成黄色，方便潜伴辨认。沿黄管往回看，它单独接在同一个一级头上。'],
+      ['spg', '残压表', '从表壳上端沿高压管往回看，它接一级头的 HP 口。指针读的是瓶内气压，表盘单位是 bar（巴）。'],
+      ['inflator-qd', '背心充气管', '这一路从一级头的 LP 口供气。图中管末的快接头已脱开。接上背心的充气阀后，按下充气按钮，空气才进入气囊。']
+    ]],
     ['bcd', '浮力背心', '留意背心两侧的气囊。气囊充气时浮力增大，放气时浮力减小，潜水员就能调节浮力，在珊瑚旁悬停。'],
     ['fins', '脚蹼', '看两片脚蹼交替摆动。蹼面弯曲，把水推向身后，潜水员就向前游了。']
   ];
   const panel = el('gearBrief'), view = el('briefView');
   const next = el('briefNext'), previous = el('briefPrevious'), skip = el('briefSkip');
+  const partsBar = el('briefParts'), partCopy = el('briefPartCopy'), pin = el('briefPin');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const locked = [];
-  let page = 0, seconds = 0, last = null, frame = 0;
+  let page = 0, seconds = 0, last = null, frame = 0, leadsToPractice=false;
   let renderer, scene, camera, models;
+  let part = 0, yaw = 0, drag = null, zoomed=false;
+  const projected = new T.Vector3(), center = new T.Vector3();
+  const zoomButton = el('briefZoom');
+
+  function projectPart(key) {
+    const anchor = models?.root.getObjectByName(key);
+    if (!anchor) return null;
+    anchor.getWorldPosition(projected).project(camera);
+    return {x:(projected.x+1)*.5, y:(1-projected.y)*.5};
+  }
+  function movePin() {
+    const item = gear[page][3]?.[part];
+    const point = item && projectPart(item[0]);
+    pin.hidden = !point;
+    if (!point) return;
+    pin.style.left = (point.x*100)+'%';
+    pin.style.top = (point.y*100)+'%';
+    pin.classList.toggle('label-left',point.x>.49);
+    pin.classList.toggle('label-below',point.y<.22);
+  }
+  function selectPart(index) {
+    const items = gear[page][3];
+    if (!items) return;
+    part = index;
+    partCopy.textContent=items[index][2];
+    pin.firstElementChild.textContent=items[index][1];
+    [...partsBar.children].forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+    if (models) movePin();
+    if (zoomed && reduced.matches) refresh();
+  }
 
   function prepareStage() {
     renderer = new T.WebGLRenderer({canvas:view, antialias:false, alpha:true});
@@ -9479,30 +9811,56 @@ function createGearBrief(T, onOpen, onClose) {
     if (!reduced.matches && last !== null) seconds += Math.min((now-last)/1000,.1);
     last = now;
     models.update(seconds,reduced.matches);
+    models.root.rotation.y=yaw;
+    const selected=gear[page][3]?.[part];
+    const target=zoomed && selected && models.root.getObjectByName(selected[0]);
+    if (target) {
+      target.getWorldPosition(center);
+      camera.position.set(center.x,center.y+.12,center.z+4);
+    } else camera.position.set(0,.12,4);
     renderer.render(scene,camera);
+    movePin();
     if (!reduced.matches) frame = requestAnimationFrame(draw);
   }
   function refresh() {
     cancelAnimationFrame(frame); frame=0; last=null;
     const w=view.clientWidth, h=view.clientHeight;
     if (panel.hidden || document.hidden || !models || !w || !h) return;
-    const aspect=w/h, half=Math.max(1.08,1.35/aspect);
+    const aspect=w/h, half=Math.max(1.08,(gear[page][0]==='regulator'?1.52:1.35)/aspect);
     camera.left=-half*aspect; camera.right=half*aspect;
-    camera.top=half; camera.bottom=-half; camera.updateProjectionMatrix();
+    camera.top=half; camera.bottom=-half;
+    camera.zoom=zoomed?3.3:1; camera.updateProjectionMatrix();
     const step=Math.max(1,Math.round(Math.max(w/425,h/270)));
     renderer.setSize(Math.max(1,Math.round(w/step)),Math.max(1,Math.round(h/step)),false);
     frame=requestAnimationFrame(draw);
   }
   function show(index) {
-    page=index; seconds=0;
-    const [id,name,copy]=gear[index];
+    page=index; seconds=0; yaw=0; drag=null; part=0; zoomed=false;
+    const [id,name,copy,parts]=gear[index];
     panel.dataset.item=id;
     el('briefName').textContent=name;
     el('briefCopy').textContent=copy;
-    el('briefCount').textContent='0'+(index+1)+' / 04';
+    el('briefCount').textContent=String(index+1).padStart(2,'0')+' / '+String(gear.length).padStart(2,'0');
     previous.disabled=index===0;
-    next.textContent=index===gear.length-1?'回到甲板':'下一件';
+    next.textContent=index===gear.length-1?(leadsToPractice?'开始操作练习':'回到甲板'):'下一件';
     models?.show(id);
+    if (models) models.root.rotation.y=0;
+    partsBar.replaceChildren();
+    partsBar.hidden=partCopy.hidden=!parts;
+    zoomButton.hidden=!parts || !models;
+    zoomButton.textContent='放大部件';
+    zoomButton.setAttribute('aria-pressed','false');
+    pin.hidden=true;
+    if (parts) {
+      for (const [i,[key,label]] of parts.entries()) {
+        const button=document.createElement('button');
+        button.type='button'; button.dataset.part=key; button.textContent=label;
+        button.setAttribute('aria-controls','briefPartCopy');
+        button.onclick=()=>selectPart(i);
+        partsBar.append(button);
+      }
+      selectPart(0);
+    }
     refresh();
   }
   function close() {
@@ -9511,10 +9869,11 @@ function createGearBrief(T, onOpen, onClose) {
     cancelAnimationFrame(frame); frame=0; last=null;
     for (const sibling of locked) sibling.inert=false;
     locked.length=0;
-    onClose();
+    onClose(leadsToPractice);
   }
-  function open() {
+  function open(startPractice=false) {
     if (!panel.hidden) return;
+    leadsToPractice=startPractice;
     onOpen();
     panel.hidden=false;
     for (const sibling of panel.parentElement.children) {
@@ -9543,13 +9902,52 @@ function createGearBrief(T, onOpen, onClose) {
     if (e.key==='Escape') { e.preventDefault(); close(); }
     else if (e.key==='ArrowRight' || e.key==='ArrowLeft') {
       e.preventDefault();
-      if (!e.repeat) show(Math.max(0,Math.min(gear.length-1,page+(e.key==='ArrowRight'?1:-1))));
+      if (!e.repeat) {
+        const focusedPart=partsBar.contains(document.activeElement);
+        show(Math.max(0,Math.min(gear.length-1,page+(e.key==='ArrowRight'?1:-1))));
+        if (focusedPart) next.focus({preventScroll:true});
+      }
     } else if (e.key==='Tab') {
-      const buttons=[...panel.querySelectorAll('button:not(:disabled)')];
+      const buttons=[...panel.querySelectorAll('button:not(:disabled)')].filter(button=>button.getClientRects().length);
       if (e.shiftKey && document.activeElement===buttons[0]) { e.preventDefault(); buttons.at(-1).focus(); }
       else if (!e.shiftKey && document.activeElement===buttons.at(-1)) { e.preventDefault(); buttons[0].focus(); }
     }
   },true);
+  zoomButton.onclick=()=>{
+    zoomed=!zoomed;
+    zoomButton.setAttribute('aria-pressed',String(zoomed));
+    zoomButton.textContent=zoomed?'看全套':'放大部件';
+    refresh();
+  };
+  view.addEventListener('pointerdown',e=>{
+    if (!gear[page][3] || !models || !e.isPrimary || e.button!==0) return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,moved:false};
+    view.setPointerCapture(e.pointerId);
+  });
+  view.addEventListener('pointermove',e=>{
+    if (!drag || drag.id!==e.pointerId) return;
+    const dx=e.clientX-drag.x;
+    if (Math.abs(dx)>4) drag.moved=true;
+    if (!drag.moved) return;
+    yaw=Math.max(-1.35,Math.min(1.35,drag.yaw+dx*.009));
+    if (reduced.matches) refresh();
+  });
+  view.addEventListener('pointerup',e=>{
+    if (!drag || drag.id!==e.pointerId) return;
+    if (!drag.moved && Math.abs(e.clientY-drag.y)<8) {
+      const rect=view.getBoundingClientRect();
+      let nearest=-1, distance=30;
+      gear[page][3].forEach(([key],i)=>{
+        const p=projectPart(key);
+        if (!p) return;
+        const d=Math.hypot(e.clientX-rect.left-p.x*rect.width,e.clientY-rect.top-p.y*rect.height);
+        if (d<distance) { nearest=i; distance=d; }
+      });
+      if (nearest>=0) selectPart(nearest);
+    }
+    drag=null;
+  });
+  view.addEventListener('lostpointercapture',()=>{drag=null;});
   new ResizeObserver(refresh).observe(view);
   reduced.addEventListener('change',refresh);
   document.addEventListener('visibilitychange',refresh);
@@ -9755,10 +10153,34 @@ function createGearBrief(T, onOpen, onClose) {
   const startY = reef.surfaceY + diveBoatLayout.deckY + 1.62;
   const waterLabel = canvas.getAttribute('aria-label').replace('小丑鱼',targetName);
   const mix = THREE.MathUtils.lerp;
+  const practiceHud=el('practiceHud');
+  const practiceSteps={
+    forward:['1 / 6','向前走两步','按住 W，沿甲板向前走。','向前推左手摇杆，沿甲板向前走。'],
+    back:['2 / 6','退回一步','按住 S，往身后退一步。','向后拉摇杆，往身后退一步。'],
+    turn:['3 / 6','转个身','按 A 或 D，向一侧转身。','向左或向右推摇杆，转个身。'],
+    board:['甲板 → 水下','到船尾入水','按回车走到船尾，到开口再按回车入水。','点「走到船尾」，到开口再点「跨步入水」。'],
+    descend:['4 / 6','往下潜一点','按住 Q 下潜，看右下角的深度增加。','按住右侧「下潜」，看右下角的深度增加。'],
+    sprint:['5 / 6','加速踢蹼','按住 W 和 Shift 向前冲一段，水下耗气翻倍。','把摇杆推到正前方外圈，亮金色时水下耗气翻倍。'],
+    brake:['6 / 6','减速停稳','松开 W 和 Shift，按住 S 减速。','向后拉住摇杆减速，松手后滑行。']
+  };
+  let practiceStep='',practiceProgress=0,practiceYaw=0;
+  function showPractice(step){
+    practiceStep=step;practiceProgress=0;practiceYaw=yaw;
+    practiceHud.dataset.step=step;
+    practiceHud.hidden=!step;
+    if(step){
+      const [count,title,keyboard,touch]=practiceSteps[step];
+      el('practiceCount').textContent=count;
+      el('practiceTitle').textContent=title;
+      el('practiceInstruction').textContent=touchInput.matches?touch:keyboard;
+    }
+  }
+  el('practiceSkip').onclick=()=>{showPractice('');canvas.focus({preventScroll:true});};
   let briefPending=window.diveMap.isFirstDeparture;
   const briefing=createGearBrief(THREE,()=>{
     releaseMouse(); clearInput(); resetPeek(); el('moveHelp').open=false;
-  },()=>{
+  },startPractice=>{
+    if(startPractice)showPractice('forward');
     resume(); canvas.focus({preventScroll:true});
   });
   el('gearReplay').onclick=()=>{if(location==='deck') briefing.open();};
@@ -9777,6 +10199,7 @@ function createGearBrief(T, onOpen, onClose) {
     el('moveHelp').open = false;
   }
   function toDeck() {
+    if(practiceStep)showPractice('forward');
     returned=false;clearInput(); changeLocation('deck'); setPhase('brief');
     startFullTank();resetPeek();spray.clear();boardingVisuals.clear();
     entryAge=0;surfaceLead=1;walkingToGate=false;deckCue='';deckLevel='lower';deckRoute=[];gait=stepDistance=0;
@@ -9813,6 +10236,7 @@ function createGearBrief(T, onOpen, onClose) {
   }
   function useGate() {
     if(location!=='deck'||walkingToGate)return;
+    if(practiceStep && practiceStep!=='board')showPractice('board');
     if(!atGate()){
       deckRoute=boatWalk.toGate(camera.position.x,camera.position.z,deckLevel);
       walkingToGate=deckRoute.length>0;deckPrompt();
@@ -9859,6 +10283,12 @@ function createGearBrief(T, onOpen, onClose) {
       if(along){p.z+=dz;deckLevel=along;}
     }
     const distance=Math.hypot(p.x-prevX,p.z-prevZ);
+    if((practiceStep==='forward' && stride>0) || (practiceStep==='back' && stride<0)){
+      practiceProgress+=distance;
+      if(practiceProgress>=.42)showPractice(practiceStep==='forward'?'back':'turn');
+    }else if(practiceStep==='turn' && Math.abs(faceAngle(practiceYaw,yaw))>=.21){
+      showPractice('board');
+    }
     stepDistance+=distance;
     gait+=((distance>.0001?1:0)-gait)*(1-Math.exp(-12*dt));
     const stairs=diveBoatLayout.stairs,onSteps=deckLevel==='stairs';
@@ -9897,6 +10327,7 @@ function createGearBrief(T, onOpen, onClose) {
     setEntryHands(t);
     if(t===1){
       changeLocation('water');spray.clear();clearInput();el('playerHands').style.transform='';
+      if(practiceStep==='board')showPractice('descend');
       ladderPrompt();
     }
   }
@@ -9920,6 +10351,7 @@ function createGearBrief(T, onOpen, onClose) {
     if(atLadder()){
       entryFrom.copy(camera.position);entryYaw=yaw;entryPitch=pitch;entryAge=0;
       showingLadder=turningToLadder=false;velocity.set(0,0,0);turnRate=kickPhase=0;
+      if(practiceStep)showPractice('');
       changeLocation('boarding');
     }else{
       showingLadder=turningToLadder=true;turnRate=0;ladderPrompt();
@@ -9998,7 +10430,7 @@ function createGearBrief(T, onOpen, onClose) {
   }
   function distanceToFish() { return camera.position.distanceTo(life.fishTarget.position); }
   function advanceGuide() {
-    if(location!=='water'||camera.position.y>=reef.surfaceY||tankLevel()!=='normal')return;
+    if(practiceStep||location!=='water'||camera.position.y>=reef.surfaceY||tankLevel()!=='normal')return;
     if (phase === 'brief') setPhase(holChan?'search':'gesture');
     else if (phase === 'gesture') setPhase('search');
     else if (phase === 'found') {
@@ -10266,6 +10698,20 @@ function createGearBrief(T, onOpen, onClose) {
     old.copy(camera.position);camera.position.addScaledVector(velocity,dt);
     if(floating)camera.position.y=Math.min(surfaceEyeY,camera.position.y+.64*dt);
     collide();
+    if(practiceStep==='descend' && lift<0){
+      practiceProgress+=Math.max(0,old.y-camera.position.y);
+      if(practiceProgress>=.38)showPractice('sprint');
+    }else if(practiceStep==='sprint'){
+      if(sprinting && camera.position.distanceToSquared(old)>(.4*dt)**2)practiceProgress+=dt;
+      else if(!sprinting)practiceProgress=0;
+      if(practiceProgress>=.55)showPractice('brake');
+    }else if(practiceStep==='brake'){
+      practiceProgress=brake>.12?practiceProgress+dt:0;
+      if(practiceProgress>=.25 && velocity.lengthSq()<.36){
+        showPractice('');
+        hint('练习完成！'+(holChan?'跟我沿沙底找南方魟吧。':'跟上我，去海葵旁找小丑鱼吧。'));
+      }
+    }
     ladderPrompt();
     if(!reduced.matches){
       const speed=velocity.length();
@@ -10330,7 +10776,7 @@ function createGearBrief(T, onOpen, onClose) {
     }
     if(briefPending && location==='deck' && !window.diveMap.isChoosingSite()){
       briefPending=false;
-      briefing.open();
+      briefing.open(true);
       return;
     }
     request=requestAnimationFrame(render);

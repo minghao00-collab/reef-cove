@@ -32,9 +32,17 @@ jobs:
               assert.equal(home.status(), 200);
               await page.getByRole('link', {name: '开始潜水'}).click();
               await page.getByRole('dialog', {name: '潜导的装备台'}).waitFor();
-              await page.locator('#briefNext').click();
-              assert.equal(await page.locator('#briefName').textContent(), '气瓶与呼吸调节器');
-              await page.locator('#briefSkip').click();
+              for (const name of ['面镜', '气瓶与瓶阀', '呼吸调节器', '浮力背心', '脚蹼']) {
+                assert.equal(await page.locator('#briefName').innerText(), name);
+                if (name === '呼吸调节器') {
+                  await page.getByRole('button', {name: '残压表', exact: true}).click();
+                  assert.match(await page.locator('#briefPartCopy').innerText(), /HP.*bar/);
+                }
+                await page.locator('#briefNext').click();
+              }
+              await page.locator('#practiceHud[data-step="forward"]').waitFor();
+              await page.locator('#practiceSkip').click();
+              await page.locator('#practiceHud').waitFor({state: 'hidden'});
               await page.getByRole('button', {name: '走到船尾'}).click();
               await page.getByRole('button', {name: '跨步入水'}).click();
               await page.locator('#dive[data-location="water"]').waitFor();
