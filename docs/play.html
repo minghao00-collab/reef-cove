@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#073c46">
-<title>礁湾初潜 · 三维珊瑚花园</title>
+<title>礁湾初潜 · 三维船潜</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#f1f4e8;font-synthesis:none}
@@ -390,7 +390,7 @@ kbd{border:1px solid #b5d8d36b;padding:0 4px;font:10px ui-monospace,monospace}
 #diveSettings::backdrop{background:#092831a8}
 #diveSettings header,#diveSettings footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:#123138}
 #diveSettings h2{margin:0;font-size:21px;letter-spacing:.05em}
-#diveSettings .settings-keys,#diveSettings label small{font-size:11px;font-weight:500;color:#bdcdc5}
+#diveSettings small{font-size:11px;font-weight:500;color:#bdcdc5}
 #diveSettings .settings-body{padding:0 20px}
 #diveSettings .setting-slider{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;padding:12px 0 7px;border-bottom:1px solid #47615d}
 #diveSettings label{font-size:15px;font-weight:650;line-height:1.5}
@@ -443,8 +443,17 @@ kbd{border:1px solid #b5d8d36b;padding:0 4px;font:10px ui-monospace,monospace}
 .map-bar h2{margin:0;color:#f5e2b2;font-size:18px;letter-spacing:.08em}
 #diveMapFrame{display:block;flex:1;min-height:0;width:100%;border:0;background:#163539}
 .map-bar h2{margin-right:auto}
-#siteChart{display:block;flex:1 1 0;width:100%;height:0;min-height:0;background:#102f37}
-#siteChart[hidden],#siteChartToggle[hidden],#diveMapFrame[hidden]{display:none}
+#siteChartPanel{display:flex;flex:1 1 0;min-height:0;background:#102f37}
+#siteChart{display:block;flex:1 1 0;width:0;min-width:0;height:100%;min-height:0}
+#siteChartKey{box-sizing:border-box;width:clamp(174px,28%,284px);max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:clamp(12px,2.4vw,25px);color:#d8e6d6;background:#173a40;border-left:1px solid #67817a}
+#siteChartKey h3{font-size:16px;margin:0 0 12px;color:#f2dfb2}
+#siteHabitatList{list-style:none;padding:0;margin:0}
+#siteHabitatList li{display:grid;grid-template-columns:15px 1fr;gap:2px 6px;margin:0 0 12px}
+#siteHabitatList strong{font-size:14px}#siteHabitatList small{grid-column:2;font-size:12px;line-height:1.5;color:#b9cfbf}
+#redSeaSightings{border-top:1px solid #688277;padding-top:10px;font-size:13px}
+#redSeaSightings summary{cursor:pointer;color:#f5dba8;font-weight:650}
+#redSeaSightingList{font-size:12px;line-height:1.6;margin-top:6px}
+#siteChartPanel[hidden],#siteChartKey[hidden],#siteChart[hidden],#siteChartToggle[hidden],#diveMapFrame[hidden]{display:none}
 @media(max-height:500px),(max-width:800px){
   #diveMapDialog{inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
   .map-bar{padding:4px 10px}.map-bar h2{font-size:15px}.map-return,#mapToggle{min-height:32px}
@@ -643,7 +652,7 @@ kbd{border:1px solid #b5d8d36b;padding:0 4px;font:10px ui-monospace,monospace}
 </section>
 
 <dialog id="diveSettings" aria-labelledby="diveSettingsTitle">
-  <header><h2 id="diveSettingsTitle">游戏设置</h2><small class="settings-keys">Tab 选项 · ← → 调节</small></header>
+  <header><h2 id="diveSettingsTitle">游戏设置 <small>v0.2.1</small></h2><small class="settings-keys">Tab 选项 · ← → 调节</small></header>
   <div class="settings-body">
     <div class="setting-slider">
       <label for="lookSpeed">视角灵敏度<small>鼠标 / 触屏</small></label>
@@ -667,7 +676,13 @@ kbd{border:1px solid #b5d8d36b;padding:0 4px;font:10px ui-monospace,monospace}
     <button id="mapClose" class="map-return" type="button" autofocus><span id="mapReturnLabel">返回甲板</span> <kbd>Esc</kbd></button>
   </div>
   <iframe id="diveMapFrame" title="潜区海图与鱼类资料"></iframe>
-  <canvas id="siteChart" hidden role="img" aria-label="珊瑚花园俯视图"></canvas>
+  <div id="siteChartPanel" hidden>
+    <canvas id="siteChart" hidden role="img" aria-label="本潜点俯视图"></canvas>
+    <aside id="siteChartKey" hidden aria-label="红海生态点与观察笔记">
+      <h3>自由探索</h3><ul id="siteHabitatList"></ul>
+      <details id="redSeaSightings" hidden><summary>我的红海观察 <span id="redSeaSightingCount"></span></summary><div id="redSeaSightingList"></div></details>
+    </aside>
+  </div>
   <section id="voyagePanel" hidden>
     <canvas id="voyageArt" aria-hidden="true"></canvas>
     <div class="voyage-caption">
@@ -737,9 +752,9 @@ dialog{color:#24463f;background:#f3e7c8;padding:20px 22px 18px;border:3px solid 
 .catalog-title{display:flex;align-items:center;gap:7px;margin:0 0 7px;font-size:14px;color:#c2ded3}.catalog-title small{font-weight:400;color:#b5c9c2;font-size:11px}
 .status-dot{width:9px;height:9px;display:inline-block;flex:none;background:#86debd;border:1px solid #a8f0d0;box-shadow:1px 1px #315f56}
 .status-dot.planned{background:transparent;border:2px solid #a6bcb6;box-shadow:none}
-#openSites{grid-template-columns:repeat(2,minmax(0,1fr))}
+#openSites{grid-template-columns:repeat(3,minmax(0,1fr))}
 .site[data-status=open]{background:#244b49;border-color:#749e8d}.site[data-status=open][aria-pressed=true]{background:#31574e;border-color:#efcc87}
-.site[data-site=redsea] small{color:#efcd8c}.pin[data-status=open] .buoy::after{background:linear-gradient(#e6ffca 0 25%,#80e5b0 25% 60%,#3cb39c 60%)}
+.pin[data-status=open] .buoy::after{background:linear-gradient(#e6ffca 0 25%,#80e5b0 25% 60%,#3cb39c 60%)}
 .pin[data-status=planned] .buoy::before{background:#c3d0bf}.pin[data-status=planned] .buoy::after{background:#294f56}.pin[data-status=planned] .buoy i{background:#b8c6b9}
 .pin.active .buoy{filter:drop-shadow(1px 1px 0 #102e37) drop-shadow(0 -1px 0 #fff1b3)}
 .pin.harbour{left:9px;bottom:9px;margin:0;top:auto;width:auto;height:27px;display:flex;align-items:center;gap:3px;padding:3px 6px 3px 3px;background:#133a40ed;border:1px solid #8daea4}
@@ -747,7 +762,6 @@ dialog{color:#24463f;background:#f3e7c8;padding:20px 22px 18px;border:3px solid 
 .pin.harbour .label{position:static;border:0;box-shadow:none;background:transparent;color:#d0e7ca;padding:0}.pin.harbour.active{border-color:#f5d79a}.pin.harbour.active .label{color:#ffe6a6}
 .place-line{display:flex;align-items:center;justify-content:space-between;gap:8px}.atlas-status{white-space:nowrap;border:1px solid #a3a995;padding:2px 6px;font-size:11px;font-weight:700;color:#556454}
 .card[data-status=open] .atlas-status{background:#d2e4c9;border-color:#87a98d;color:#295c4f}
-.card[data-site=redsea] .atlas-status{background:#f0dca9;color:#775829;border-color:#bfa26d}
 #atlasTravel{display:block;text-align:center;padding:9px 10px;margin:0 15px 14px;background:#245954;color:#fff1c6;text-decoration:none;border:1px solid #153e3e;box-shadow:inset 0 -2px #163e3b;font-weight:700;font-size:14px}
 #atlasTravel:hover{background:#306d64}.map-tools .legend{gap:12px}
 .site[aria-current=location] small::after{content:' · 你在这里';color:#c6e4a6}
@@ -755,6 +769,11 @@ dialog{color:#24463f;background:#f3e7c8;padding:20px 22px 18px;border:3px solid 
   .card{position:sticky;top:8px;display:flex;flex-direction:column;max-height:calc(100dvh - 145px)}
   html[data-embedded] .card{max-height:calc(100dvh - 64px)}
   .card .art,#atlasTravel{flex:none}.card .paper{min-height:0;overflow:auto}
+  .card[data-site=redsea] .fish-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card[data-site=redsea] .fish{grid-template-columns:27px minmax(0,1fr);gap:4px;padding:3px 2px}
+  .card[data-site=redsea] .fish canvas{width:27px}
+  .card[data-site=redsea] .fish em{line-height:1.2;overflow-wrap:anywhere}
+  .card[data-site=redsea] .fish .arrow{display:none}
 }
 @media(max-width:770px){.catalog-group{margin-bottom:10px}.catalog-title{font-size:13px}.card .fish-list{grid-template-columns:repeat(2,minmax(0,1fr))}.fish{grid-template-columns:27px minmax(0,1fr);gap:4px;min-height:36px}.fish canvas{width:27px}.fish em,.fish .arrow{display:none}}
 @media(min-width:561px) and (max-width:770px) and (min-height:521px){#atlasTravel{grid-column:2}}
@@ -933,7 +952,28 @@ function fishSprite(species) {
     poly(manta?[[13,5],[28,12],[45,18],[57,18],[46,21],[35,20],[25,14]]:[[32,11],[45,10],[59,16],[67,20],[46,16],[31,19],[24,23]],manta?'#79b8be':'#c8ba83');
     poly(manta?[[38,24],[48,24],[54,22],[61,22],[67,21],[63,27],[59,32],[69,42],[53,34],[46,29]]:[[27,26],[40,27],[50,28],[57,25],[70,25],[59,32],[49,40],[38,36]],manta?'#d3e6d6':'#b4ae83');
     poly(manta?[[40,24],[36,28],[21,32],[12,36],[3,37],[9,34],[20,30],[36,24]]:[[35,28],[25,33],[18,38],[8,40],[1,42],[5,39],[15,36],[24,31],[32,25]],ink);
+    if(/ribbontail/.test(name)){
+      for(const [x,y] of [[35,15],[44,13],[50,18],[59,19],[29,20],[38,21],[45,27],[34,29],[54,25],[60,27],[48,33],[40,35]]){
+        px(x,y,3,2,'#287fa5');px(x,y,2,1,'#90d9e9');
+      }
+      poly([[33,28],[23,34],[15,38],[4,41],[14,37],[22,32],[31,26]],'#66baca');
+    }
     px(manta?62:61,manta?21:20,2,2,ink);
+  }else if(type==='lionfish'){
+    const brown='#924c3f',cream='#f3daba',red='#be7155';
+    poly([[32,25],[18,18],[10,20],[14,28],[10,36],[18,37],[33,30]],red,true);
+    for(const [x,y] of [[29,11],[36,7],[42,3],[48,5],[54,7],[62,9],[68,13]]){
+      poly([[x,26],[x,y],[x+2,y+3],[x+6,23]],cream,true);
+    }
+    poly([[25,26],[37,18],[54,15],[68,17],[77,21],[85,28],[83,32],[74,34],[65,34],[57,38],[45,36],[33,31],[24,31]],red,true);
+    for(const [x,y] of [[34,21],[42,19],[51,17],[60,17],[69,20],[76,23]]){
+      poly([[x,y],[x+3,y-1],[x+2,y+7],[x+5,y+13],[x+2,y+13],[x-1,y+8]],cream);
+    }
+    for(const [x,y] of [[27,43],[34,47],[41,49],[48,48],[54,45]]){
+      poly([[60,27],[x+4,y-5],[x,y],[x-1,y-2],[x+1,y-7],[56,26]],brown,true);
+      poly([[56,29],[x+1,y-2],[x,y-3],[53,30]],cream);
+    }
+    eye(73,23);px(80,30,5,1,ink);
   }else if(type==='shark'||type==='hammerhead'){
     const hammer=type==='hammerhead', nurse=/nurse/.test(name);
     const fin=whale?'#335b73':nurse?'#936c50':'#527c86';
@@ -1001,6 +1041,9 @@ function fishSprite(species) {
       for(let i=0;i&lt;11;i++)px(38+(i*11)%28,23+(i*5)%4,1,1,'#477c93');
     }else if(redSnapper){
       poly([[31,25],[45,20],[58,19],[66,20],[51,21],[37,25]],'#d79472');
+    }else if(/masked butterflyfish/.test(name)){
+      poly([[63,upper+1],[71,upper+3],[77,upper+9],[78,25],[74,28],[67,25],[65,19]],'#718992');
+      poly([[63,upper+2],[65,upper+4],[69,23],[73,28],[71,29],[66,25]],'#dbe7cc');
     }else if(/sweetlips|butterfly|bannerfish|batfish|spadefish|angelfish/.test(name)){
       for(let j=0;j&lt;3;j++){let x=35+j*13;poly([[x,upper+2],[x+3,upper+1],[x+7,lower-2],[x+4,lower]],accent);}
     }else if(grouper){for(let i=0;i&lt;21;i++){let x=29+(i*17)%45,y=22+((i*11)%10);px(x,y,2+(i%3),2,accent);}}
@@ -1055,21 +1098,21 @@ function drawHabitat(canvas,region,featured) {
 }
 &lt;/script&gt;
 &lt;script&gt;
-const regions=[{"id":"garden","name":"珊瑚花园","country":"原创潜点","basin":"新手海域","habitat":"海葵浅礁","mode":"水肺潜水","description":"跟潜导从船尾游向主礁，小丑鱼在海葵的触手间探头。向西北绕到枝礁，抬头能看见拟花鮨和蓝绿雀鲷在鹿角珊瑚上方游动。","species":[{"name":"小丑鱼","en":"Clownfish","type":"clownfish","note":"留意主礁海葵间一闪一闪的橙白条纹。"},{"name":"蝴蝶鱼","en":"Butterflyfish","type":"butterfly","note":"扁平的黄色身影在礁缘成对游动。"},{"name":"拟花鮨","en":"Anthias","type":"school","note":"小群橙色拟花鮨在西侧枝礁上方来回转向。"},{"name":"蓝绿雀鲷","en":"Blue-green chromis","type":"school","note":"蓝绿色的小鱼聚在枝珊瑚旁。"},{"name":"乌尾鲗","en":"Fusilier","type":"school","note":"沿主礁往北，细长的乌尾鲗会成群穿过中层水域。"}],"season":"适合第一次船潜。跟随潜导的手势，在海葵旁辨认小丑鱼。","sources":[]},{"id":"belize","name":"霍尔陈水道","country":"伯利兹","basin":"加勒比海","lat":17.87,"lon":-88.0,"habitat":"堡礁水道与海草床","description":"堡礁间的水道从沙坪通向外海。沿船尾往北游，南方魟会贴着浅沙滑过；再往前，马眼鲹群从两面礁壁之间掠过。","species":[{"name":"南方魟","en":"Southern stingray","type":"ray","note":"菱形的身体拖着细长尾巴，常沿着沙底滑行。"},{"name":"蓝仿石鲈","en":"Bluestriped grunt","type":"school","note":"黄色体侧带细蓝纹，在水道两侧的礁缘成群游动。"},{"name":"八带笛鲷","en":"Schoolmaster snapper","type":"school","note":"黄色鱼鳍很醒目，身侧带有浅色竖纹。"},{"name":"马眼鲹","en":"Horse-eye jack","type":"trevally","note":"银色鱼群穿过开阔水道，转身时露出叉形尾鳍。"}],"sources":[{"title":"伯利兹渔业部 · 霍尔陈海洋保护区","url":"https://fisheries.gov.bz/hcmr/"},{"title":"霍尔陈保护区管理计划 · 水道鱼类记录","url":"https://www.obapao.org/sites/default/files/2021-02/Hol%20Chan%20_MR_MP_%202019-2024.pdf#page=23"}],"season":"先沿船尾往北找魟鱼沙坪，再绕到西侧海扇坡或东侧脑珊瑚台。","mode":"水肺潜水"},{"id":"redsea","name":"穆罕默德角","country":"埃及","basin":"红海","lat":27.73,"lon":34.26,"habitat":"珊瑚峭壁","description":"鲨鱼礁外的峭壁直落深蓝，夏季可见密集的笛鲷群。沿礁来到约兰达礁，还能发现约兰达号遗落的卫浴货物。","species":[{"name":"双斑笛鲷","en":"Bohar snapper","type":"school","note":"红褐色的笛鲷在繁殖期可聚成大片鱼群。"},{"name":"金梭鱼类","en":"Barracudas","type":"school","note":"尖吻、细长的身形，在开阔水域能列队游动。"},{"name":"燕鱼类","en":"Batfishes","type":"reef","note":"身体高而侧扁，成群转向时宽阔的体侧很醒目。"}],"sources":[{"title":"埃及潜水与水上运动商会 · 约兰达号","url":"https://cdws.travel/wreck-diving/jolanda"},{"title":"埃及潜水与水上运动商会 · 穆罕默德角鱼群","url":"https://www.cdws.travel/downloads/magazine/issue7.pdf#page=30"},{"title":"潜水员警报网络 · 红海实地潜水记录","url":"https://dan.org/alert-diver/article/the-egyptian-red-sea/"},{"title":"IUCN 绿色名录 · 穆罕默德角国家公园","url":"https://iucngreenlist.org/sites/ras-mohammed-national-park/"}],"season":"夏季可见双斑笛鲷繁殖聚群，规模随日期而变。","mode":"水肺潜水"},{"id":"galapagos","name":"加拉帕戈斯群岛","country":"厄瓜多尔","basin":"东太平洋","lat":1.68,"lon":-92.0,"habitat":"外洋火山岛","description":"达尔文岛与沃尔夫岛是群岛北部的两座火山岛。水下岩台外侧陡然变深，双髻鲨群会沿着岛缘游过。","species":[{"name":"路氏双髻鲨","en":"Scalloped hammerhead","type":"hammerhead","note":"横展的头部像一把锤子，在岛边的蓝水里可成群出现。"},{"name":"鲸鲨","en":"Whale shark","type":"shark","note":"宽头、背上布满浅色斑点。达尔文岛是它迁徙途中的停留点。"},{"name":"蓝鳍鲹","en":"Bluefin trevally","type":"trevally","note":"蓝色尾鳍醒目，是北部两岛水下调查记录到的掠食鱼。"}],"sources":[{"title":"查尔斯·达尔文基金会 · 两岛鲨群的季节变化","url":"https://www.darwinfoundation.org/en/news/all-news-stories/cold-currents-big-predators-the-seasonal-pulse-of-predatory-fish-and-sharks-in-the-northern-galapagos-islands-of-darwin-and-wolf/"},{"title":"IUCN 鲨鱼专家组 · 达尔文—沃尔夫重要鲨鳐区","url":"https://sharkrayareas.org/portfolio-item/darwin-wolf-isra/"},{"title":"PeerJ · 达尔文岛与沃尔夫岛水下鱼类调查","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC4867720/"}],"season":"调查发现冷季能观察到更多双髻鲨。鲸鲨多在迁徙途中短暂停留。","mode":"水肺潜水"},{"id":"raja","name":"拉贾安帕特","country":"印度尼西亚","basin":"太平洋","lat":-0.56,"lon":130.69,"habitat":"海峡珊瑚礁","description":"丹皮尔海峡横穿群岛。克里岛东端的礁坡迎着海流，礁顶有成群游鱼，珊瑚间还藏着身体扁平的礁鱼。","species":[{"name":"乌尾鮗鱼群","en":"Fusiliers","type":"school","note":"鱼体细长、尾鳍分叉，成群游在礁坡上方。"},{"name":"蝴蝶鱼","en":"Butterflyfishes","type":"butterfly","note":"身体侧扁，吻部突出，常在珊瑚枝旁穿梭。"},{"name":"甜唇鱼","en":"Sweetlips","type":"reef","note":"唇厚而醒目，可在礁体旁观察它们缓慢摆动胸鳍。"}],"sources":[{"title":"印度尼西亚国家旅游局 · 拉贾安帕特潜点","url":"https://www.indonesia.travel/id/id/travel-ideas/adventure/mau-wisata-ke-raja-ampat-ini-8-spot-menyelam-terbaiknya"},{"title":"印度尼西亚国家旅游局 · 丹皮尔海峡","url":"https://www.indonesia.travel/id/id/destination/maluku-papua/southwest-papua/diving-raja-ampat"}],"season":"先看礁坡上方集群游动的鱼，再转向珊瑚旁寻找蝴蝶鱼和甜唇鱼。","mode":"潜水"},{"id":"gbr","name":"大堡礁","country":"澳大利亚","basin":"太平洋","lat":-14.67,"lon":145.66,"habitat":"外海带状礁","description":"昆士兰外海的带状礁狭长相连。北部十号礁的 Cod Hole 以大型石斑鱼闻名，礁区也生活着苏眉等大型礁鱼。","species":[{"name":"土豆石斑鱼","en":"Potato cod","type":"cod","note":"体侧布满深色大斑块，是 Cod Hole 的代表鱼。"},{"name":"波纹唇鱼","en":"Humphead wrasse","type":"wrasse","note":"也叫苏眉。成鱼前额隆起，厚嘴唇轮廓清楚。"},{"name":"双斑笛鲷","en":"Two-spot red snapper","type":"school","note":"可集群在礁区游动，成鱼体色偏红。"}],"sources":[{"title":"昆士兰州旅游局 · Cod Hole 潜点","url":"https://www.queensland.com/au/en/things-to-do/attractions/p-56b2658b2880253d74c4dd30-cod-hole-dive-site"},{"title":"大堡礁海洋公园管理局 · 代表海洋动物","url":"https://www.gbrmpa.gov.au/learn/animals/great-8"},{"title":"詹姆斯库克大学 · Cod Hole 现场资料","url":"https://researchonline.jcu.edu.au/2078/2/02whole.pdf#page=158"}],"season":"辨认大型礁鱼时，石斑鱼看体侧斑块，成年苏眉看隆起的前额。","mode":"潜水"},{"id":"maldives","name":"哈尼法鲁湾","country":"马尔代夫","basin":"印度洋","lat":5.17,"lon":73.14,"habitat":"环礁浅湾","description":"芭环礁东侧的浅湾会聚集浮游生物。礁蝠鲼在水中盘旋滤食，有时还能遇到同来觅食的鲸鲨。","species":[{"name":"礁蝠鲼","en":"Reef manta ray","type":"manta","note":"宽大的胸鳍如双翼，聚食时常跟随前一条盘旋。"},{"name":"鲸鲨","en":"Whale shark","type":"shark","note":"宽头、白色斑点。湾内有摄食记录，出现较偶然。"}],"sources":[{"title":"马尔代夫蝠鲼保护项目 · 哈尼法鲁湾","url":"https://www.maldivesmantaconservation.org/protected-areas"},{"title":"芭环礁生物圈保护区 · 哈尼法鲁保护区管理规定","url":"https://broffice.gov.mv/en/images/downloads/Hanifaru%20Regulation%20unofficial%20translation.PDF"},{"title":"马尔代夫保护区 · 哈尼法鲁保护行动计划","url":"https://protectedareas.environment.gov.mv/storage/uploads/7jqJ6xq5/efr0ibbu.pdf"}],"season":"西南季风期间较有机会看见蝠鲼聚食，潮汐和浮游生物密度会影响当天的鱼况。湾内仅限浮潜。","mode":"浮潜"}];
+const regions=[{"id":"garden","name":"珊瑚花园","country":"原创潜点","basin":"新手海域","habitat":"海葵浅礁","mode":"水肺潜水","description":"跟潜导从船尾游向主礁，小丑鱼在海葵的触手间探头。向西北绕到枝礁，抬头能看见拟花鮨和蓝绿雀鲷在鹿角珊瑚上方游动。","species":[{"name":"小丑鱼","en":"Clownfish","type":"clownfish","note":"留意主礁海葵间一闪一闪的橙白条纹。"},{"name":"蝴蝶鱼","en":"Butterflyfish","type":"butterfly","note":"扁平的黄色身影在礁缘成对游动。"},{"name":"拟花鮨","en":"Anthias","type":"school","note":"小群橙色拟花鮨在西侧枝礁上方来回转向。"},{"name":"蓝绿雀鲷","en":"Blue-green chromis","type":"school","note":"蓝绿色的小鱼聚在枝珊瑚旁。"},{"name":"乌尾鲗","en":"Fusilier","type":"school","note":"沿主礁往北，细长的乌尾鲗会成群穿过中层水域。"}],"season":"适合第一次船潜。跟随潜导的手势，在海葵旁辨认小丑鱼。","sources":[]},{"id":"belize","name":"霍尔陈水道","country":"伯利兹","basin":"加勒比海","lat":17.87,"lon":-88.0,"habitat":"堡礁水道与海草床","description":"堡礁间的水道从沙坪通向外海。沿船尾往北游，南方魟会贴着浅沙滑过；再往前，马眼鲹群从两面礁壁之间掠过。","species":[{"name":"南方魟","en":"Southern stingray","type":"ray","note":"菱形的身体拖着细长尾巴，常沿着沙底滑行。"},{"name":"蓝仿石鲈","en":"Bluestriped grunt","type":"school","note":"黄色体侧带细蓝纹，在水道两侧的礁缘成群游动。"},{"name":"八带笛鲷","en":"Schoolmaster snapper","type":"school","note":"黄色鱼鳍很醒目，身侧带有浅色竖纹。"},{"name":"马眼鲹","en":"Horse-eye jack","type":"trevally","note":"银色鱼群穿过开阔水道，转身时露出叉形尾鳍。"}],"sources":[{"title":"伯利兹渔业部 · 霍尔陈海洋保护区","url":"https://fisheries.gov.bz/hcmr/"},{"title":"霍尔陈保护区管理计划 · 水道鱼类记录","url":"https://www.obapao.org/sites/default/files/2021-02/Hol%20Chan%20_MR_MP_%202019-2024.pdf#page=23"}],"season":"先沿船尾往北找魟鱼沙坪，再绕到西侧海扇坡或东侧脑珊瑚台。","mode":"水肺潜水"},{"id":"redsea","name":"穆罕默德角","country":"埃及","basin":"红海","lat":27.73,"lon":34.26,"habitat":"珊瑚峭壁","description":"沿鲨鱼礁看笛鲷鱼墙，再越过鞍部寻找约兰达号的白色陶瓷货物。途中可转向浅顶花园、柳珊瑚扇墙或沙坪拱门，寻找各处的鱼。","species":[{"name":"双斑笛鲷","en":"Bohar snapper","type":"school","note":"红褐色的笛鲷在繁殖期可聚成大片鱼群。"},{"name":"金梭鱼类","en":"Barracudas","type":"school","note":"尖吻、细长的身形，在开阔水域能列队游动。"},{"name":"燕鱼类","en":"Batfishes","type":"reef","note":"身体高而侧扁，成群转向时宽阔的体侧很醒目。"},{"name":"金花鮨","en":"Lyretail anthias","type":"school","note":"浅顶珊瑚花园上方，一小群橙金色的鱼在珊瑚枝间进进出出。"},{"name":"红海面罩蝴蝶鱼","en":"Masked butterflyfish","type":"butterfly","note":"在浅顶花园找结伴游动的黄鱼，眼部有一块灰蓝色斑。"},{"name":"印度蓑鲉","en":"Indian lionfish","type":"lionfish","note":"柳珊瑚扇墙边的蓑鲉会张开带纹胸鳍，背上竖着一排长棘。"},{"name":"蓝斑条尾魟","en":"Bluespotted ribbontail ray","type":"ray","note":"在沙坪珊瑚拱门附近低头看，布满蓝点的圆盘正贴着沙底滑行。"}],"sources":[{"title":"埃及潜水与水上运动商会 · 约兰达号","url":"https://cdws.travel/wreck-diving/jolanda"},{"title":"埃及潜水与水上运动商会 · 穆罕默德角鱼群","url":"https://www.cdws.travel/downloads/magazine/issue7.pdf#page=30"},{"title":"潜水员警报网络 · 红海实地潜水记录","url":"https://dan.org/alert-diver/article/the-egyptian-red-sea/"},{"title":"IUCN 绿色名录 · 穆罕默德角国家公园","url":"https://iucngreenlist.org/sites/ras-mohammed-national-park/"}],"season":"夏季可见双斑笛鲷繁殖聚群，规模随日期而变。","mode":"水肺潜水"},{"id":"galapagos","name":"加拉帕戈斯群岛","country":"厄瓜多尔","basin":"东太平洋","lat":1.68,"lon":-92.0,"habitat":"外洋火山岛","description":"达尔文岛与沃尔夫岛是群岛北部的两座火山岛。水下岩台外侧陡然变深，双髻鲨群会沿着岛缘游过。","species":[{"name":"路氏双髻鲨","en":"Scalloped hammerhead","type":"hammerhead","note":"横展的头部像一把锤子，在岛边的蓝水里可成群出现。"},{"name":"鲸鲨","en":"Whale shark","type":"shark","note":"宽头、背上布满浅色斑点。达尔文岛是它迁徙途中的停留点。"},{"name":"蓝鳍鲹","en":"Bluefin trevally","type":"trevally","note":"蓝色尾鳍醒目，是北部两岛水下调查记录到的掠食鱼。"}],"sources":[{"title":"查尔斯·达尔文基金会 · 两岛鲨群的季节变化","url":"https://www.darwinfoundation.org/en/news/all-news-stories/cold-currents-big-predators-the-seasonal-pulse-of-predatory-fish-and-sharks-in-the-northern-galapagos-islands-of-darwin-and-wolf/"},{"title":"IUCN 鲨鱼专家组 · 达尔文—沃尔夫重要鲨鳐区","url":"https://sharkrayareas.org/portfolio-item/darwin-wolf-isra/"},{"title":"PeerJ · 达尔文岛与沃尔夫岛水下鱼类调查","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC4867720/"}],"season":"调查发现冷季能观察到更多双髻鲨。鲸鲨多在迁徙途中短暂停留。","mode":"水肺潜水"},{"id":"raja","name":"拉贾安帕特","country":"印度尼西亚","basin":"太平洋","lat":-0.56,"lon":130.69,"habitat":"海峡珊瑚礁","description":"丹皮尔海峡横穿群岛。克里岛东端的礁坡迎着海流，礁顶有成群游鱼，珊瑚间还藏着身体扁平的礁鱼。","species":[{"name":"乌尾鮗鱼群","en":"Fusiliers","type":"school","note":"鱼体细长、尾鳍分叉，成群游在礁坡上方。"},{"name":"蝴蝶鱼","en":"Butterflyfishes","type":"butterfly","note":"身体侧扁，吻部突出，常在珊瑚枝旁穿梭。"},{"name":"甜唇鱼","en":"Sweetlips","type":"reef","note":"唇厚而醒目，可在礁体旁观察它们缓慢摆动胸鳍。"}],"sources":[{"title":"印度尼西亚国家旅游局 · 拉贾安帕特潜点","url":"https://www.indonesia.travel/id/id/travel-ideas/adventure/mau-wisata-ke-raja-ampat-ini-8-spot-menyelam-terbaiknya"},{"title":"印度尼西亚国家旅游局 · 丹皮尔海峡","url":"https://www.indonesia.travel/id/id/destination/maluku-papua/southwest-papua/diving-raja-ampat"}],"season":"先看礁坡上方集群游动的鱼，再转向珊瑚旁寻找蝴蝶鱼和甜唇鱼。","mode":"潜水"},{"id":"gbr","name":"大堡礁","country":"澳大利亚","basin":"太平洋","lat":-14.67,"lon":145.66,"habitat":"外海带状礁","description":"昆士兰外海的带状礁狭长相连。北部十号礁的 Cod Hole 以大型石斑鱼闻名，礁区也生活着苏眉等大型礁鱼。","species":[{"name":"土豆石斑鱼","en":"Potato cod","type":"cod","note":"体侧布满深色大斑块，是 Cod Hole 的代表鱼。"},{"name":"波纹唇鱼","en":"Humphead wrasse","type":"wrasse","note":"也叫苏眉。成鱼前额隆起，厚嘴唇轮廓清楚。"},{"name":"双斑笛鲷","en":"Two-spot red snapper","type":"school","note":"可集群在礁区游动，成鱼体色偏红。"}],"sources":[{"title":"昆士兰州旅游局 · Cod Hole 潜点","url":"https://www.queensland.com/au/en/things-to-do/attractions/p-56b2658b2880253d74c4dd30-cod-hole-dive-site"},{"title":"大堡礁海洋公园管理局 · 代表海洋动物","url":"https://www.gbrmpa.gov.au/learn/animals/great-8"},{"title":"詹姆斯库克大学 · Cod Hole 现场资料","url":"https://researchonline.jcu.edu.au/2078/2/02whole.pdf#page=158"}],"season":"辨认大型礁鱼时，石斑鱼看体侧斑块，成年苏眉看隆起的前额。","mode":"潜水"},{"id":"maldives","name":"哈尼法鲁湾","country":"马尔代夫","basin":"印度洋","lat":5.17,"lon":73.14,"habitat":"环礁浅湾","description":"芭环礁东侧的浅湾会聚集浮游生物。礁蝠鲼在水中盘旋滤食，有时还能遇到同来觅食的鲸鲨。","species":[{"name":"礁蝠鲼","en":"Reef manta ray","type":"manta","note":"宽大的胸鳍如双翼，聚食时常跟随前一条盘旋。"},{"name":"鲸鲨","en":"Whale shark","type":"shark","note":"宽头、白色斑点。湾内有摄食记录，出现较偶然。"}],"sources":[{"title":"马尔代夫蝠鲼保护项目 · 哈尼法鲁湾","url":"https://www.maldivesmantaconservation.org/protected-areas"},{"title":"芭环礁生物圈保护区 · 哈尼法鲁保护区管理规定","url":"https://broffice.gov.mv/en/images/downloads/Hanifaru%20Regulation%20unofficial%20translation.PDF"},{"title":"马尔代夫保护区 · 哈尼法鲁保护行动计划","url":"https://protectedareas.environment.gov.mv/storage/uploads/7jqJ6xq5/efr0ibbu.pdf"}],"season":"西南季风期间较有机会看见蝠鲼聚食，潮汐和浮游生物密度会影响当天的鱼况。湾内仅限浮潜。","mode":"浮潜"}];
 const $ = id =&gt; document.getElementById(id);
 if(parent!==window)document.documentElement.dataset.embedded='true';
 const sites = {
   garden:{label:'珊瑚花园',spot:'海葵主礁与西侧枝礁',basin:'original',side:'harbour',game:'garden'},
   raja:{label:'拉贾安帕特',spot:'克里角 · 丹皮尔海峡',basin:'pacific',side:'left'},
   gbr:{label:'大堡礁',spot:'Cod Hole · 北部带状礁',basin:'pacific',side:'left lower'},
-  redsea:{label:'穆罕默德角',spot:'鲨鱼礁与约兰达礁',basin:'indian',side:'left'},
+  redsea:{label:'穆罕默德角',spot:'鲨鱼礁与约兰达礁',basin:'indian',side:'left',game:'redsea'},
   maldives:{label:'哈尼法鲁湾',spot:'芭环礁',basin:'indian',side:'left'},
   galapagos:{label:'加拉帕戈斯',spot:'达尔文岛与沃尔夫岛',basin:'pacific',side:'left lower'},
   belize:{label:'霍尔陈水道',spot:'魟鱼沙坪与堡礁水道',basin:'caribbean',side:'',game:'holchan'}
 };
 const coords=r=&gt;r.id==='garden'?'原创海域':Math.abs(r.lat).toFixed(2)+'°'+(r.lat&lt;0?'S':'N')+' / '+Math.abs(r.lon).toFixed(2)+'°'+(r.lon&lt;0?'W':'E');
 const statusOf=id=&gt;sites[id].game?'open':'planned';
-const statusLabel=id=&gt;sites[id].game?'可前往':id==='redsea'?'下一站 · 筹备中':'筹备中';
+const statusLabel=id=&gt;sites[id].game?'可前往':'筹备中';
 function element(tag,className,text){
   const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;
 }
@@ -1205,7 +1248,7 @@ function buildIndex(){
     pin.addEventListener('click',()=&gt;selectRegion(r.id,true));markers.set(r.id,pin);$('pins').append(pin);
     const card=element('button','site'),thumb=element('span','thumb'),words=element('span');
     card.type='button';card.dataset.site=r.id;card.dataset.status=status;card.setAttribute('aria-label',s.label+'，'+state+'，查看潜点');
-    thumb.append(icon(r.species[0]));words.append(element('strong',null,s.label),element('small',null,r.id==='redsea'?'下一站 · 埃及红海':r.country));
+    thumb.append(icon(r.species[0]));words.append(element('strong',null,s.label),element('small',null,r.country));
     card.append(thumb,words);
     card.addEventListener('click',event=&gt;{
       selectRegion(r.id,true);
@@ -1265,6 +1308,7 @@ window.drawDiveVoyage = function drawDiveVoyage(canvas, progress01, destinationI
   const t = Math.max(0, Math.min(1, progress01));
   const passage = t * t * (3 - 2 * t);
   const channel = /hol.?chan|belize|霍尔陈/i.test(destinationId);
+  const sinai = destinationId === 'redsea';
   const horizon = 59;
   const mod = (n, size) => ((n % size) + size) % size;
   const pixel = (color, x, y, width, height = 1) => {
@@ -1311,27 +1355,29 @@ window.drawDiveVoyage = function drawDiveVoyage(canvas, progress01, destinationI
     pixel('#fff9e6', 14, 17, 25);
     ctx.restore();
   }
-  wash(channel ? '#689fb5' : '#65a8c8', channel ? '#f6d2ad' : '#f5e4bf', 0, horizon + 1);
+  wash(channel ? '#689fb5' : '#65a8c8', sinai ? '#ffdeb4' : channel ? '#f6d2ad' : '#f5e4bf', 0, horizon + 1);
   const sun = Math.round(w * .72 - 2 * passage);
   for (let dy = -7; dy <= 7; dy++) {
     const dx = Math.round(Math.sqrt(52 - dy * dy));
     pixel('#fff3c8', sun - dx, 19 + dy, 2 * dx + 1);
   }
   cloud(w * .09 - 4 * passage, 12, 1);
-  cloud(w * .48 - 3 * passage, 33, .68);
-  cloud(w * .89 - 2 * passage, 9, .78);
+  if (!sinai) {
+    cloud(w * .48 - 3 * passage, 33, .68);
+    cloud(w * .89 - 2 * passage, 9, .78);
+  }
   pixel('#f8ecd2', w * .05, 45, w * .16);
   pixel('#f8ecd2', w * .11, 43, w * .06);
   const shore = w * .82 - passage * 5;
   const ridge = channel ? 5 : 14;
-  shape('#97b5ae', -8,60, -8,55, 6,53, 18,52, 32,48, 39,49, 47,52, 59,52, 75,56, 89,57, 99,60);
-  shape('#88aba6', shore-56,60, shore-41,55, shore-32,55, shore-16,56-ridge/2,
+  shape(sinai ? '#bf9788' : '#97b5ae', -8,60, -8,55, 6,53, 18,52, 32,48, 39,49, 47,52, 59,52, 75,56, 89,57, 99,60);
+  shape(sinai ? '#b5897e' : '#88aba6', shore-56,60, shore-41,55, shore-32,55, shore-16,56-ridge/2,
     shore-7,55-ridge/2, shore+7,55-ridge, shore+16,54-ridge, shore+27,55-ridge/2, shore+45,53-ridge/2, shore+65,54, w+2,51, w+2,62);
   wash('#4f9d9d', '#64c8b6', horizon, 84);
   wash('#64c8b6', channel ? '#247f88' : '#248d9c', 84, h);
-  shape('#537f76', shore-40,61, shore-27,57, shore-20,56, shore-13,56, shore-5,53,
+  shape(sinai ? '#b88460' : '#537f76', shore-40,61, shore-27,57, shore-20,56, shore-13,56, shore-5,53,
     shore+1,54, shore+11,50, shore+17,51, shore+24,53, shore+34,50, shore+45,52, shore+58,51, w+3,48, w+3,62);
-  shape('#709879', shore-32,59, shore-18,57, shore-9,57, shore,55, shore+9,55, shore+14,53, shore+22,54, shore+29,52, shore+42,55, shore+53,53, w+2,53, w+2,59);
+  shape(sinai ? '#e2b283' : '#709879', shore-32,59, shore-18,57, shore-9,57, shore,55, shore+9,55, shore+14,53, shore+22,54, shore+29,52, shore+42,55, shore+53,53, w+2,53, w+2,59);
   shape('#e3ce99', shore-46,62, shore-31,59, shore-14,59, shore+3,58, shore+15,59, shore+40,58, w+2,57, w+2,61, shore+27,61, shore+6,62);
   pixel('#d7e9c8', shore-48, 62, 55);
   function palm(x, y, length) {
@@ -1342,8 +1388,16 @@ window.drawDiveVoyage = function drawDiveVoyage(canvas, progress01, destinationI
       line('#477e6d', crown+dx*.6, y-length+dy-1, crown+dx, y-length+dy+1);
     }
   }
-  palm(shore+4, 57, 8);
-  palm(shore+14, 56, channel ? 10 : 6);
+  if (sinai) {
+    // Low limestone shelves and dry gullies on the headland above the two reefs.
+    shape('#d2a079', shore-42,60, shore-36,55, shore-35,51, shore-26,51, shore-24,52, shore-19,52, shore-16,56, shore-6,59);
+    line('#f0c796', shore-34,51, shore-26,51);
+    line('#a97658', shore-25,54, shore-21,59);
+    line('#bd9068', shore+12,54, shore+18,58);
+  } else {
+    palm(shore+4, 57, 8);
+    palm(shore+14, 56, channel ? 10 : 6);
+  }
   // Broad shallow banks show through the tidal water at differing distances.
   shape('#80cfb6', 0,74, w*.11,74, w*.22,72, w*.46,72, w*.31,75, w*.24,76, 0,78);
   shape('#75c9af', w*.64,77, w*.73,74, w*.89,73, w+1,70, w+1,78, w*.91,78, w*.84,80, w*.60,80);
@@ -1453,6 +1507,23 @@ window.drawDiveVoyage = function drawDiveVoyage(canvas, progress01, destinationI
 </script>
 <script>
 const reefChartRelief=new WeakMap();
+// The same three symbols appear on the HUD, the site chart and its habitat key.
+const redSeaHabitats={
+  '浅顶珊瑚花园':{symbol:'●',color:'#f2ba94',fauna:'金花鮨、红海面罩蝴蝶鱼'},
+  '柳珊瑚扇墙':{symbol:'◆',color:'#d9b7e9',fauna:'印度蓑鲉'},
+  '沙坪珊瑚拱门':{symbol:'▲',color:'#9ae2e9',fauna:'蓝斑条尾魟'}
+};
+function drawReefHabitatMark(ctx,x,y,habitat,size){
+  ctx.save();ctx.beginPath();
+  if(habitat.symbol==='●')ctx.arc(x,y,size,0,Math.PI*2);
+  else if(habitat.symbol==='◆'){
+    ctx.moveTo(x,y-size-1);ctx.lineTo(x+size,y);ctx.lineTo(x,y+size+1);ctx.lineTo(x-size,y);ctx.closePath();
+  }else{
+    ctx.moveTo(x,y-size-1);ctx.lineTo(x+size+1,y+size);ctx.lineTo(x-size-1,y+size);ctx.closePath();
+  }
+  ctx.strokeStyle='#15353a';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle=habitat.color;ctx.fill();ctx.restore();
+}
 
 // The HUD and the full chart both project the same seafloor and upward-facing reef faces.
 function drawReefChartTerrain(ctx,site,left,top,scale) {
@@ -1499,9 +1570,10 @@ function drawReefChartTerrain(ctx,site,left,top,scale) {
 function createReefMinimap(canvas,site,siteId,ladder) {
   const ctx=canvas.getContext('2d'), base=document.createElement('canvas');
   const {minX,maxX,minZ,maxZ}=site.bounds;
-  const width=maxX-minX,length=maxZ-minZ,holChan=siteId==='holchan';
-  const siteName=holChan?'霍尔陈水道':'珊瑚花园',markName=holChan?'魟鱼沙坪':'海葵主礁';
-  const mark=site.landmarks.find(m=>m.name===markName);
+  const width=maxX-minX,length=maxZ-minZ;
+  const siteName={garden:'珊瑚花园',holchan:'霍尔陈水道',redsea:'穆罕默德角'}[siteId];
+  const shortLabels={'海葵主礁':'主礁','魟鱼沙坪':'沙坪'};
+  const marks=site.landmarks.filter(mark=>mark.shortName||shortLabels[mark.name]);
   const compass=['北','东北','东','东南','南','西南','西','西北'];
   let w=0,h=0,ratio=1,scale=1,left=0,top=0,stale=true;
   let lastX,lastZ,lastAngle,lastDistance,lastDirection;
@@ -1531,11 +1603,16 @@ function createReefMinimap(canvas,site,siteId,ladder) {
     g.fillStyle='#ffb566';g.fillText('▴',5,bar/2);
     g.fillStyle='#f3e8c5';g.fillText('你',15,bar/2);
     g.textAlign='right';g.fillText('北 ↑',w-5,bar/2);
-    if(mark){
+    for(const mark of marks){
+      const habitat=redSeaHabitats[mark.name];
+      if(habitat)drawReefHabitatMark(g,px(mark.x),pz(mark.z),habitat,w<110?2.1:2.7);
+    }
+    for(const mark of marks){
+      if(redSeaHabitats[mark.name])continue;
       const x=px(mark.x),y=pz(mark.z);
       g.fillStyle='#f3d9ab';g.fillRect(x-1.5,y-1.5,3,3);
       g.textAlign='left';g.lineWidth=2.5;g.strokeStyle='#234448';
-      const text=holChan?'沙坪':'主礁';
+      const text=mark.shortName||shortLabels[mark.name];
       g.strokeText(text,x+4,y);g.fillText(text,x+4,y);
     }
     // Offset the ladder glyph and join it to its actual point; the diver begins beside it.
@@ -1586,10 +1663,12 @@ function createReefMinimap(canvas,site,siteId,ladder) {
   const toggle = document.getElementById('mapToggle');
   const closeButton = document.getElementById('mapClose');
   const chartButton=document.getElementById('siteChartToggle'), chart=document.getElementById('siteChart');
+  const chartPanel=document.getElementById('siteChartPanel'), chartKey=document.getElementById('siteChartKey');
   const title=document.getElementById('diveMapTitle');
   const sites={
     garden:{name:'珊瑚花园',intro:'主礁的海葵丛里，小丑鱼在触手间探头。'},
-    holchan:{name:'霍尔陈水道',intro:'伯利兹的堡礁间，南方魟沿着沙道贴底而游。'}
+    holchan:{name:'霍尔陈水道',intro:'伯利兹的堡礁间，南方魟沿着沙道贴底而游。'},
+    redsea:{name:'穆罕默德角',intro:'西奈半岛南端，成群笛鲷掠过鲨鱼礁峭壁。沿礁再游一段，就到约兰达号的货物遗址。'}
   };
   const voyage=document.getElementById('voyagePanel'), art=document.getElementById('voyageArt');
   const skip=document.getElementById('voyageSkip');
@@ -1619,11 +1698,15 @@ function createReefMinimap(canvas,site,siteId,ladder) {
     }
     const diver=getDiver();
     // Keep labels clear of the diver and nearby reef marks even on the small map.
-    const marks=site.landmarks.map(m=>({name:m.name,x:px(m.x),y:pz(m.z)}));
+    const marks=site.landmarks.map(m=>({name:m.name,habitat:redSeaHabitats[m.name],x:px(m.x),y:pz(m.z)}));
     const occupied=marks.map(m=>[m.x-3,m.y-3,m.x+3,m.y+3]);
     occupied.push([px(diver.x)-6,pz(diver.z)-8,px(diver.x)+6,pz(diver.z)+7]);
     ctx.textAlign='left';
     for(const mark of marks){
+      if(mark.habitat){
+        drawReefHabitatMark(ctx,mark.x,mark.y,mark.habitat,font*.43);
+        continue;
+      }
       const {x,y,name}=mark, textWidth=ctx.measureText(name).width;
       ctx.fillStyle='#f2d49b';ctx.fillRect(x-2.5,y-2.5,5,5);
       const near=x<px((minX+maxX)/2)?1:-1;
@@ -1655,7 +1738,7 @@ function createReefMinimap(canvas,site,siteId,ladder) {
     ctx.textAlign='right';label(width+' × '+length+' 米',px(maxX),y);
   }
   function showSite(show) {
-    frame.hidden=show;chart.hidden=!show;
+    frame.hidden=show;chartPanel.hidden=!show;chart.hidden=!show;
     title.textContent=show?sites[currentSite].name:'世界潜水地图';
     chartButton.textContent=show?'世界地图':'本潜点';
     if(show)drawChart();
@@ -1688,7 +1771,8 @@ function createReefMinimap(canvas,site,siteId,ladder) {
     voyage.hidden=false;
   }
   // Keep the last voyage frame visible while the destination draws its first deck frame.
-  const origin=window.location.hash.match(/^#from-(garden|holchan|dock)$/)?.[1];
+  const from=window.location.hash.match(/^#from-(.+)$/)?.[1];
+  const origin=from==='dock'||Object.hasOwn(sites,from)?from:null;
   const destination=new URLSearchParams(window.location.search).get('site');
   if(origin&&Object.hasOwn(sites,destination)){
     dialog.classList.add('landing');
@@ -1787,6 +1871,20 @@ function createReefMinimap(canvas,site,siteId,ladder) {
     setSite(reef,pose,siteId='garden') {
     site=reef;getDiver=pose;
     currentSite=Object.hasOwn(sites,siteId)?siteId:'garden';
+    chartKey.hidden=currentSite!=='redsea';
+    const sightings=document.getElementById('redSeaSightings');
+    sightings.hidden=chartKey.hidden;
+    const list=document.getElementById('siteHabitatList');list.replaceChildren();
+    if(!chartKey.hidden){
+      for(const mark of reef.landmarks){
+        const habitat=redSeaHabitats[mark.name];if(!habitat)continue;
+        const row=document.createElement('li'),symbol=document.createElement('span');
+        symbol.setAttribute('aria-hidden','true');symbol.textContent=habitat.symbol;symbol.style.color=habitat.color;
+        const name=document.createElement('strong');name.textContent=mark.name;
+        const fauna=document.createElement('small');fauna.textContent=habitat.fauna;
+        row.append(symbol,name,fauna);list.append(row);
+      }
+    }
     const b=reef.bounds;
     chart.setAttribute('aria-label',sites[currentSite].name+'，东西 '+(b.maxX-b.minX)+' 米，南北 '+(b.maxZ-b.minZ)+' 米。'+
       (reef.chartDescription||reef.landmarks.map(mark=>mark.name).join('、')+'。'));
@@ -7349,12 +7447,37 @@ window.createReefWildlife = function createReefWildlife(T, scene, fishHome, reef
   const bubbleBirth=new Array(16).fill(-Infinity);
   const pulses=[0,.16,.37,.59,.84,1.08,1.22,1.35];
   const guideHeight=reef ? Math.max(3.13,reef.floorAt(-2.02,-.46)+1.20) : 3.13;
-  function updateGuide(t,phase,surfaceLead) {
+  const routePos=V(0,0,0),heading=V(0,0,0);
+  let routeIndex=0,guideTime=0,routeYaw=.34;
+  function updateGuide(t,phase,surfaceLead,player) {
+    const dt=Math.min(.09,Math.max(0,t-guideTime));
+    guideTime=t;
     guide.position.set(-2.02+.31*Math.sin(t*.26),guideHeight+.105*Math.sin(t*1.16),
       -.46+.23*Math.sin(t*.29+.6));
     guide.position.y += surfaceLead*(8.04-guideHeight);
     guide.position.z += surfaceLead*2.85;
     guide.rotation.set(.04*Math.sin(t*.82),.34+.13*Math.sin(t*.32),.05+.025*Math.sin(t*1.11),'YXZ');
+    if(reef?.guideRoute){
+      if(phase==='brief'){
+        routeIndex=0;routePos.copy(guide.position);routeYaw=guide.rotation.y;
+      }else{
+        const stops=reef.guideRoute,lastStop=phase==='search'?0:stops.length-1;
+        if(routeIndex<lastStop && routePos.distanceTo(stops[routeIndex])<.18)routeIndex++;
+        heading.subVectors(stops[routeIndex],routePos);
+        const distance=heading.length();
+        // Wait if the diver lingers, then lead again when they swim back into view.
+        const gap=player.distanceTo(routePos);
+        if(distance>.06 && (gap<10 || player.distanceTo(stops[routeIndex])<gap)){
+          routePos.addScaledVector(heading,Math.min(1,dt*1.24/distance));
+          routePos.y=Math.max(routePos.y,reef.floorAt(routePos.x,routePos.z)+1.3);
+        }
+        if(distance<.2)heading.subVectors(phase==='search'?fishHome:reef.cargoTarget,routePos);
+        const turn=Math.atan2(-heading.z,heading.x)-routeYaw;
+        routeYaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-2.4*dt));
+        guide.position.copy(routePos);guide.position.y+=.08*Math.sin(t*1.16);
+        guide.rotation.y=routeYaw;
+      }
+    }
     const sign=phase==='gesture';
     pointing.visible=!sign;signalling.visible=sign;
     for(const {thigh,calf,flipper,side} of legs){
@@ -7389,7 +7512,7 @@ window.createReefWildlife = function createReefWildlife(T, scene, fishHome, reef
   function withGuide(fauna,clownfishHost) {
     const animateActors=window.attachReefActors(T,guide,clownfishHost);
     function update(t,playerPosition,phase,surfaceLead=0) {
-      updateGuide(t,phase,surfaceLead);
+      updateGuide(t,phase,surfaceLead,playerPosition);
       fauna.update(t,playerPosition,phase,surfaceLead);
       animateActors(t,phase);
     }
@@ -8298,6 +8421,961 @@ window.createHolChanFauna=function createHolChanFauna(T,scene,reef){
 
 </script>
 <script>
+// Shark and Yolanda reefs, compressed into a single boat dive. Scene coordinates are metres.
+window.createRedSeaReef=function createRedSeaReef(T,scene){
+  const surfaceY=8,bounds={minX:-38,maxX:42,minZ:-52,maxZ:24};
+  const landmarks=[
+    {x:0,z:6,name:'潜水船'},{x:-13,z:-8,name:'鲨鱼礁顶'},
+    {x:3,z:-10,name:'鲨鱼礁鱼墙',shortName:'鱼墙'},{x:-3,z:-18,name:'双礁鞍部'},
+    {x:-8,z:-28,name:'约兰达货物遗址',shortName:'货物'},{x:-19,z:-33,name:'约兰达礁顶'},
+    {x:-13.5,y:6,z:-3.8,radius:4,name:'浅顶珊瑚花园',shortName:'浅顶花园',optional:true,
+      cue:'桌珊瑚上方的小橙点是金花鮨。顺着它们过去，有一对面罩蝴蝶鱼在珊瑚间穿行。'},
+    {x:-5.3,y:1.4,z:-14.5,radius:3,name:'柳珊瑚扇墙',shortName:'柳珊瑚',optional:true,
+      cue:'看看海扇朝蓝水的那一面。红白条纹之间，有条蓑鲉正张着胸鳍悬停。'},
+    {x:1.5,y:-2.5,z:-34.5,radius:5,name:'沙坪珊瑚拱门',shortName:'珊瑚拱门',optional:true,
+      cue:'拱门两侧的沙地上有蓝斑条尾魟。留意沙面微微起伏的圆盘和露出来的长尾。'}
+  ];
+  const smooth=T.MathUtils.smoothstep,tau=2*Math.PI,obstacles=[];
+  let seed=19800401;
+  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const range=(a,b)=>a+(b-a)*random();
+  function ridge(x,z,cx,cz,rx,rz){
+    const edge=Math.hypot((x-cx)/rx,(z-cz)/rz)+.042*Math.sin(z*.72+x*.28)+.025*Math.cos(x*.87-z*.31);
+    return 1-smooth(edge,.74,1.03);
+  }
+  function floorAt(x,z){
+    const offshore=smooth(x,-4,19);
+    const channel=12.0+8.6*offshore+.55*Math.sin(x*.24-z*.12)+.32*Math.sin(z*.39+x*.14);
+    const approach=(1-smooth(Math.abs(x),6,20))*smooth(z,-6,11);
+    const first=ridge(x,z,-14,-7.8,12.3,13.0),second=ridge(x,z,-20.1,-34.2,12.6,14.4);
+    const crest=3.7+.58*Math.cos(x*.42+z*.23)+.32*Math.sin(z*.73);
+    const depth=T.MathUtils.lerp(channel-5.5*approach,crest,Math.max(first,second));
+    const saddle=1.9*Math.exp(-((x+15)**2/68+(z+19.8)**2/25));
+    return surfaceY-depth+saddle+.09*Math.sin(x*1.7+z*.85);
+  }
+  const fishHome=new T.Vector3(3,1,-10);
+  const cargoTarget=new T.Vector3(-8,floorAt(-8,-28)+.58,-28);
+  const guideRoute=[new T.Vector3(-1.25,2.2,-9.4),new T.Vector3(-2.8,.5,-18.4),
+    new T.Vector3(-10.8,Math.max(-1.7,floorAt(-10.8,-26.9)+2.1),-26.9)];
+  const batch=()=>({position:[],color:[],substance:[],bend:[]});
+  const terrain=batch(),cargo=batch(),colors=new Map();
+  const point=new T.Vector3(),transform=new T.Object3D();
+  function vertex(dst,p,color,type,bend=0){
+    if(!colors.has(color))colors.set(color,new T.Color(color));
+    const c=colors.get(color);
+    dst.position.push(p[0],p[1],p[2]);dst.color.push(c.r,c.g,c.b);
+    dst.substance.push(type);dst.bend.push(bend);
+  }
+  function triangle(dst,a,b,c,color,type){
+    vertex(dst,a,color,type);vertex(dst,b,color,type);vertex(dst,c,color,type);
+  }
+  function bake(dst,g,hex,type=1,flexHeight=0){
+    transform.updateMatrix();
+    const pos=g.attributes.position,index=g.index;
+    for(let i=0,n=index?index.count:pos.count;i<n;i++){
+      point.fromBufferAttribute(pos,index?index.getX(i):i).applyMatrix4(transform.matrix);
+      vertex(dst,[point.x,point.y,point.z],hex,type,flexHeight?Math.max(0,point.y-flexHeight):0);
+    }
+  }
+  function part(dst,g,x,y,z,sx,sy,sz,hex,type=1,rx=0,ry=0,rz=0,flexHeight=0){
+    transform.position.set(x,y,z);transform.rotation.set(rx,ry,rz,'YXZ');transform.scale.set(sx,sy,sz);
+    bake(dst,g,hex,type,flexHeight);
+  }
+  const stone=new T.DodecahedronGeometry(1),box=new T.BoxGeometry(1,1,1);
+  const twig=new T.CylinderGeometry(.58,1,1,5),up=new T.Vector3(0,1,0),branchDir=new T.Vector3();
+  function branch(a,b,radius,hue,rootY,type=3){
+    branchDir.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);
+    transform.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);
+    transform.scale.set(radius,branchDir.length(),radius);
+    transform.quaternion.setFromUnitVectors(up,branchDir.normalize());
+    bake(terrain,twig,hue,type,rootY);
+  }
+  function blocked(x,z,r,y,height){obstacles.push({x,z,r,minY:y-.15,maxY:y+height});}
+  // Ground and cliff are a single continuous surface. Slopes on the windward side drop into blue water.
+  // Keep the original 90 cm cells on both reefs; merge every other row and
+  // column on the distant sandy plain, where there are no cliff silhouettes.
+  function samples(origin,count,nearMin,nearMax){
+    const coords=[];
+    for(let i=0;i<=count;i++){
+      const p=origin+i*.90;
+      if(i===0||i===count||i%2===0||p>=nearMin && p<=nearMax)coords.push(p);
+    }
+    return coords;
+  }
+  const xs=samples(-59,137,-35,11),zs=samples(-78,144,-52,10);
+  const rows=zs.map(z=>xs.map(x=>[x,floorAt(x,z),z]));
+  for(let j=0;j<zs.length-1;j++)for(let i=0;i<xs.length-1;i++){
+    const a=rows[j][i],b=rows[j+1][i],c=rows[j+1][i+1],d=rows[j][i+1];
+    const slope=Math.max(Math.abs(a[1]-b[1])/(b[2]-a[2]),Math.abs(a[1]-d[1])/(d[0]-a[0]));
+    const top=a[1]>surfaceY-6 && a[2]<1;
+    const rock=slope>.78||top;
+    const stratum=Math.sin((a[1]+.55*Math.sin(a[2]*.41))*2.25+a[0]*.14);
+    const cliff=stratum>.54?0xa38e80:stratum<-.51?0x77908a:0x9b766b;
+    const hue=rock?(slope>1.25?cliff:0xbc9f78):0xdfd1af;
+    triangle(terrain,a,b,c,hue,rock?1:0);triangle(terrain,a,c,d,hue,rock?1:0);
+  }
+
+  // Table and branch silhouettes come from the game's reduced Infinigen assets.
+  function colony(x,y,z,width,form,tones){
+    const {points,faces,height}=window.reefCoralForms[form],angle=range(0,tau);
+    const c=Math.cos(angle)*width/250,s=Math.sin(angle)*width/250,h=Math.min(width*height,(surfaceY-.75-y));
+    if(h<.11)return;
+    const vv=[];
+    for(let i=0;i<points.length;i+=3){
+      vv.push([x+c*points[i]-s*points[i+2],y+h*points[i+1]/255,z+s*points[i]+c*points[i+2]]);
+    }
+    for(let i=0;i<faces.length;i+=3){
+      const a=faces[i],b=faces[i+1],d=faces[i+2];
+      const t=(points[a*3+1]+points[b*3+1]+points[d*3+1])/765;
+      triangle(terrain,vv[a],vv[b],vv[d],tones[t>.81?2:t>.4?1:0],2);
+    }
+    blocked(x,z,width*.30,y,h*.87);
+  }
+  const tableTones=[0x9c6952,0xc58a63,0xe6b992],antlerTones=[0x826a60,0xb39285,0xefddd1];
+  function softCoral(x,y,z,height,variant){
+    const base=[x,y-.07,z],elbow=[x+height*.13,y+height*.48,z+height*.07];
+    const hues=variant?[0x89465c,0xce6168,0xf09380]:[0xab472f,0xe26a43,0xffaa70];
+    branch(base,elbow,.115*height,hues[0],base[1]);
+    const turn=range(0,tau);
+    for(let n=0;n<6;n++){
+      const a=turn+n*tau/6,r=height*range(.18,.38),h=height*range(.65,1.02);
+      const b=[elbow[0]+Math.cos(a)*r,y+h,elbow[2]+Math.sin(a)*r];
+      branch(elbow,b,height*.062,hues[1],base[1]);
+      for(let k=0;k<3;k++){
+        const phi=a+k*2.0,span=range(.08,.16)*height;
+        const tip=[b[0]+Math.cos(phi)*span,b[1]+span*.84,b[2]+Math.sin(phi)*span];
+        branch(b,tip,.039*height,hues[1],base[1]);
+        part(terrain,stone,...tip,span*.74,span*.90,span*.71,hues[2],3,0,phi,0,base[1]);
+      }
+    }
+  }
+  // The garden forms two low terraces. The pale opening between them leads
+  // all the way across the crown, with tables below eye level on either side.
+  const gardenTones=[[0x975254,0xcb7d79,0xf4b7a1],[0x81713c,0xc1ae5e,0xf4dc94],
+    [0x735a71,0xac8ba7,0xe4c9c6]];
+  const violetAntler=[0x705761,0xb58caa,0xf0cfe5],limeAntler=[0x847554,0xb8ac75,0xe1dcaf];
+  const polyp=new T.IcosahedronGeometry(1,0),brain=new T.IcosahedronGeometry(1,1);
+  // Each tube is open and lined. Offset flaring rims break up the silhouette
+  // of neighbouring tubes, so a cluster reads in both side and overhead views.
+  function sponges(x,y,z,h,blue){
+    const hues=blue?[0x55508f,0x7969ae,0xbb94d6,0x443967]:[0x387a88,0x639ba6,0xabe4d9,0x245466];
+    const turn=range(0,tau);
+    for(let k=0;k<5;k++){
+      const a=turn+k*2.4,spread=k===0?0:h*(.25+.06*k),hh=k===0?h:h*(.58+.28*(1+Math.sin(k*2.4))*.5);
+      const xx=x+Math.cos(a)*spread,zz=z+Math.sin(a)*spread,r=h*(k===0?.27:.19);
+      const rings=[];
+      for(const [v,rad] of [[0,.54],[.25,.74],[.68,.83],[.96,1.02],[1,.94],[.95,.74],[.70,.53],[.39,.14]]){
+        const ring=[];
+        for(let j=0;j<10;j++){
+          const b=j*tau/10,flute=r*rad*(1+.11*Math.cos(3*b+a));
+          ring.push([xx+Math.cos(a)*v*v*hh*.24+Math.cos(b)*flute,
+            y+v*hh+v*v*.067*hh*Math.sin(2*b+a),
+            zz+Math.sin(a)*v*v*hh*.24+Math.sin(b)*flute]);
+        }
+        rings.push(ring);
+      }
+      for(let v=0;v<rings.length-1;v++)for(let j=0;j<10;j++){
+        const k=(j+1)%10,A=rings[v][j],B=rings[v][k],C=rings[v+1][k],D=rings[v+1][j];
+        const c=v<2?hues[0]:v===2?hues[1]:v<5?hues[2]:hues[3];
+        triangle(terrain,A,D,C,c,8);triangle(terrain,A,C,B,c,8);
+      }
+    }
+    blocked(x,z,h*.48,y,h*.90);
+  }
+  function flowerCoral(x,y,z,h){
+    const base=[x,y-.05,z],fork=[x+h*.12,y+h*.44,z+h*.07],angle=range(0,tau);
+    branch(base,fork,h*.14,0xc84f62,y,6);
+    for(let i=0;i<8;i++){
+      const a=angle+i*2.399,r=(i===0?.08:.21+.10*Math.sin(i))*h;
+      const p=[fork[0]+Math.cos(a)*r,y+h*(.68+.24*Math.cos(i*2.3)),fork[2]+Math.sin(a)*r];
+      branch(fork,p,.086*h,0xed754d,y,6);
+      for(let j=0;j<4;j++){
+        const phi=a+j*1.94,span=(j===0?.055:.14)*h;
+        const xx=p[0]+Math.cos(phi)*span,yy=p[1]+(.11+.08*Math.sin(j))*h,zz=p[2]+Math.sin(phi)*span;
+        part(terrain,polyp,xx,yy,zz,h*.145,h*range(.12,.18),h*.145,j===0?0xffbb81:0xff875d,6,0,phi,0,y);
+      }
+    }
+    blocked(x,z,h*.33,y,h*.79);
+  }
+  function brainCoral(x,z,w,hue){
+    const y=floorAt(x,z);
+    part(terrain,brain,x,y-.04,z,w,w*.65,w*.80,hue,9,range(-.12,.12),range(0,tau));
+    blocked(x,z,w*.72,y-.06,w*.63);
+  }
+  // A low branch canopy of Infinigen table coral grows over a scalloped shelf of
+  // older skeleton. The projecting cream lip still reads at the game's pixel scale.
+  function shelfTable(x,y,z,width,tones){
+    const turn=range(0,tau),height=Math.min(.24+width*.18,surfaceY-y-.55);
+    if(height<.12)return;
+    const top=y+height,steps=16,ring=[];
+    for(let i=0;i<steps;i++){
+      const a=i*tau/steps+turn,rx=(.5+.058*Math.sin(3*a+turn)+.035*Math.sin(7*a))*width;
+      const dx=Math.cos(a)*rx,dz=Math.sin(a)*rx*.85;
+      const rim=top+width*(.037*Math.sin(a*3.0)+.035*Math.cos(a+turn));
+      ring.push({outer:[x+dx,rim,z+dz],lip:[x+dx*.94,rim-.073*width,z+dz*.94],
+        inner:[x+dx*.78,rim+.028*width,z+dz*.78],socket:[x+dx*.17,y+.045,z+dz*.17]});
+    }
+    const centre=[x,top-.026*width,z];
+    for(let i=0;i<steps;i++){
+      const a=ring[i],b=ring[(i+1)%steps];
+      triangle(terrain,centre,b.inner,a.inner,tones[1],7);
+      triangle(terrain,a.inner,b.inner,b.outer,tones[2],7);triangle(terrain,a.inner,b.outer,a.outer,tones[2],7);
+      triangle(terrain,a.outer,b.outer,b.lip,tones[2],7);triangle(terrain,a.outer,b.lip,a.lip,tones[2],7);
+      triangle(terrain,a.lip,b.lip,a.socket,tones[0],2);triangle(terrain,a.socket,b.lip,b.socket,tones[0],2);
+    }
+    colony(x,top-.04,z,width*.92,'table',tones);
+    // Upright corallites cast tiny shadows above the flattened crown.
+    for(let j=0;j<32;j++){
+      const a=turn+j*2.39996,r=Math.sqrt((j+.35)/32)*width*.36;
+      const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r*.85,h=width*(.055+.045*Math.sin(j*2.1));
+      part(terrain,twig,px,top+h*.41,pz,width*.020,h,width*.023,j%3?tones[1]:tones[2],7,.12,a,.18);
+    }
+    blocked(x,z,width*.38,y,height+.08);
+  }
+  function shallowGarden(){
+    const tables=[[-7.0,-1.0,1.75],[-8.5,-5.2,2.1],[-9.5,-.3,2.65],[-11.4,-.8,1.4],
+      [-11.6,-6.2,2.3],[-14.2,-.85,2.9],[-15.6,-6.1,2.7],[-17.9,-1.4,2.35],
+      [-19.2,-5.0,1.8],[-18.4,-7.5,1.0],[-13.8,-8.25,1.4],[-12.5,1.5,1.2]];
+    for(const [i,[x,z,w]] of tables.entries()){
+      const y=floorAt(x,z);
+      part(terrain,stone,x,y-.15,z,w*.52,w*.28,w*.46,0xb79a81,1,.12,i*.7,-.13);
+      shelfTable(x,y+w*.12,z,w,gardenTones[i%3]);
+      const offset=i%2?-.78:.82,xx=x+w*.46,zz=z+offset;
+      colony(xx,floorAt(xx,zz)-.04,zz,w*.40,'elkhorn',i%2?violetAntler:limeAntler);
+      if(i%3===0)colony(x-.65,floorAt(x-.65,z+.62),z+.62,.73,'tube',[0xa66e45,0xde984f,0xffca7d]);
+    }
+    for(const [i,[x,z,h]] of [[-8.8,-1.9,.84],[-9.1,-6.6,.98],[-10.6,-2.1,.94],[-12.6,-6.3,1.08],
+      [-13.3,-1.75,.72],[-14.8,-5.9,.82],[-16.3,-2.0,1.02],[-17.5,-5.5,.77]].entries()){
+      if(i%3===0)sponges(x,floorAt(x,z),z,h,i%2);
+      else flowerCoral(x,floorAt(x,z),z,h);
+      brainCoral(x+.53,z-.48,h*.60,i%2?0xcfb474:0x8fc0a8);
+    }
+  }
+  // A gorgonian is a branching net rather than a solid plate. Each tier splits
+  // into smaller branches and links back to its neighbours, leaving visible water
+  // between the ribs. A folded plane gives the net a silhouette when seen obliquely.
+  function seaFan(x,y,z,height,angle,variant){
+    const ca=Math.cos(angle),sa=Math.sin(angle),width=height*range(.80,1.02),phase=range(0,tau);
+    const tones=variant?[0x813758,0xc64f71,0xe87c86,0xffb89f]:[0x97482f,0xde653a,0xf49554,0xffc478];
+    const rows=[];
+    function rib(a,b,r,hue){
+      const du=(b[0]-a[0])*ca+(b[2]-a[2])*sa,dy=b[1]-a[1],len=Math.hypot(du,dy)||1;
+      const sx=r*dy/len,sy=-r*du/len;
+      const shifted=(p,k)=>[p[0]+ca*sx*k,p[1]+sy*k,p[2]+sa*sx*k];
+      const l=shifted(a,-1),r0=shifted(a,1),u=shifted(b,-.78),v=shifted(b,.78);
+      for(const p of [l,r0,v,l,v,u])vertex(terrain,p,hue,6,Math.max(0,p[1]-y));
+    }
+    for(let row=0;row<=8;row++){
+      const t=row/8,count=row===0?1:row*2+1,nodes=[];
+      for(let j=0;j<count;j++){
+        const q=row===0?0:(j/(count-1)*2-1);
+        const side=width*t*(q+.026*Math.sin(phase+j*2.2+row))*(1.10-.1*t);
+        const h=height*t*(1-.33*q*q+.02*Math.sin(phase+j*1.72));
+        const fold=height*t*(.09*Math.sin(q*4.1+phase)+.06*t+.045*Math.cos(q*7.8-t));
+        nodes.push([x+ca*side-sa*fold,y+h,z+sa*side+ca*fold]);
+      }
+      if(row>0){
+        const prev=rows[row-1],r=height*(.041-.020*t);
+        nodes.forEach((tip,j)=>{
+          const k=j*(prev.length-1)/(count-1);
+          rib(prev[Math.round(k)],tip,r,tones[t<.28?0:t<.68?1:2]);
+          if(row>2 && j>0 && j<count-1 && (j+row)%3!==0){
+            const other=j%2?Math.floor(k):Math.ceil(k);
+            if(other!==Math.round(k))rib(prev[other],tip,r*.64,tones[t>.83?3:1]);
+          }
+          if(row>=4 && row<=7 && j>0 && (j+row)%3===0)rib(nodes[j-1],tip,r*.65,tones[1]);
+          if(row===8 && j%2===0){
+            rib(tip,[tip[0]+ca*.045,tip[1]+height*.055,tip[2]+sa*.045],r*.85,tones[3]);
+          }
+        });
+      }
+      rows.push(nodes);
+    }
+    blocked(x,z,Math.min(.43,width*.31),y,height*.82);
+  }
+  function fanWall(){
+    // From east and southeast the tiered fans read in silhouette against the slope.
+    for(const [i,[x,z,h,a]] of [
+      [-3.7,-9.8,1.42,1.46],[-4.1,-11.6,1.66,1.12],[-4.6,-13.0,2.25,.99],
+      [-5.3,-14.3,2.64,1.09],[-5.9,-15.8,1.72,.92],[-6.6,-16.9,2.23,.67],
+      [-7.5,-17.55,1.22,.71],[-5.9,-12.6,1.22,1.72],[-6.7,-14.2,1.08,1.04],
+      [-8.05,-16.2,.95,.62],[-4.4,-15.1,.9,1.42],[-5.4,-17.6,.79,1.12],
+      [-3.7,-2.9,1.68,2.20],[-3.4,-5.2,1.86,1.81],[-3.15,-7.6,1.76,1.64]
+    ].entries()){
+      const y=floorAt(x,z);
+      part(terrain,stone,x,y-.15,z,.55,.49,.73,0x9f776b,1,0,a,.12);
+      seaFan(x,y+.13,z,Math.min(h,surfaceY-y-.35),a,i%3===1);
+      if(i%3===1)colony(x+.42,floorAt(x+.42,z-.30),z-.30,.72,'tube',[0x9c6171,0xcb8990,0xf5b9aa]);
+    }
+    // Exposed rock along the approach carries shelves on the face, not just colonies
+    // on the top. The eastern ends of the tables project beyond their attachment.
+    for(const [i,[x,z,w]] of [[-3.6,-3.0,1.32],[-3.4,-4.8,1.8],[-3.3,-7.3,1.47],
+      [-4.4,-8.2,1.53],[-3.35,-9.0,2.12],[-4.7,-10.2,1.5],[-3.8,-11.1,1.87],
+      [-5.0,-12.5,2.3],[-5.35,-13.85,1.48],[-6.25,-15.3,1.9],[-6.9,-16.50,1.85],
+      [-6.75,-17.8,1.32],[-8.45,-18.4,1.37]].entries()){
+      const y=floorAt(x,z);
+      part(terrain,stone,x+.18,y-.08,z,w*.58,w*.24,w*.48,i%2?0x8e8e7b:0xb69782,1,0,.34*i,.12);
+      shelfTable(x+.42,y+w*.04,z,w,i%3?[0x8b6571,0xc48377,0xffdd9f]:[0x745a83,0x9e7ca6,0xf9ceb4]);
+      if(i%3===0)colony(x-.12,y+.04,z-.59,w*.52,'tube',[0x576b81,0x7e9cad,0xc0c8cd]);
+    }
+  }
+  function sandArch(){
+    const cx=1.5,cz=-34.5,num=12,faces=7;
+    // Use an actual vault with a two-sided opening; its low tidepools and the
+    // two feet can be inspected from either direction and from overhead.
+    const crown=Math.max(floorAt(cx-2.3,cz),floorAt(cx+2.3,cz))+3.23;
+    const sections=[];
+    for(let i=0;i<=num;i++){
+      const a=Math.PI*i/num,x=cx+2.43*Math.cos(a),z=cz+.30*Math.sin(2*a+.14);
+      const y=T.MathUtils.lerp(floorAt(x,z)-.15,crown,Math.sin(a));
+      const radius=.48+.31*Math.abs(Math.cos(a))+.16*Math.sin(a*3.3+.5);
+      const ring=[];
+      for(let j=0;j<faces;j++){
+        const b=j*tau/faces,rr=radius*(1+.13*Math.sin(j*2.92+i*1.73));
+        const ex=Math.cos(a)*Math.cos(b)*rr,ey=Math.sin(a)*Math.cos(b)*rr;
+        ring.push([x+ex,y+ey,z+Math.sin(b)*rr*1.32]);
+      }
+      sections.push(ring);
+      // Collision ellipsoids cover only the arch itself, leaving water under the lintel.
+      blocked(x,z,radius*.81,y-radius*.56,radius*1.18);
+    }
+    const palette=[0x657d77,0x7e9480,0x9b9b81,0xb6a48b,0xa88a74];
+    for(let i=0;i<num;i++)for(let j=0;j<faces;j++){
+      const k=(j+1)%faces,a=sections[i][j],b=sections[i+1][j],c=sections[i+1][k],d=sections[i][k];
+      const hue=palette[(j+Math.floor(i/3))%palette.length];
+      triangle(terrain,a,b,c,hue,1);triangle(terrain,a,c,d,hue,1);
+    }
+    for(const s of [-1,1]){
+      for(let i=0;i<8;i++){
+        const a=i*2.399,x=cx+s*(2.65+.68*Math.cos(a)),z=cz+Math.sin(a)*1.30;
+        const y=floorAt(x,z),r=range(.50,1.0);
+        part(terrain,stone,x,y-.13,z,r,r*.68,r*.86,palette[i%5],1,.2,a);
+        blocked(x,z,r*.66,y-.14,r*.70);
+      }
+    }
+    for(const i of [2,4,6,8,10]){
+      const ring=sections[i],top=ring.reduce((p,q)=>p[1]>q[1]?p:q);
+      colony(top[0],top[1]-.09,top[2],i===4?1.21:.75,i%4===0?'elkhorn':'tube',
+        i%4===0?violetAntler:[0x9b6247,0xd59459,0xeab078]);
+    }
+    for(const [i,[dx,dz,w]] of [[-3.8,1.2,1.32],[-3.5,-2.7,1.13],[3.0,1.85,1.38],
+      [3.8,-1.65,1.55],[2.05,-2.9,.98],[-3.0,2.95,.82],[-4.3,-.9,.75],[4.5,.76,.90]].entries()){
+      const x=cx+dx,z=cz+dz,y=floorAt(x,z);
+      part(terrain,stone,x,y-.12,z,w*.55,w*.35,w*.51,palette[(i+1)%5],1,0,i);
+      colony(x,y+w*.13,z,w,'tube',i%2?[0x77596c,0xa681a8,0xdfafd4]:[0xad6c45,0xe6a351,0xfac77d]);
+    }
+    // Strong near and middle silhouettes frame both entrances; keep the axial
+    // approach open for the ray, for the player and for the view through the vault.
+    for(const [i,[dx,dz,h]] of [[-2.85,2.0,1.50],[2.85,1.75,1.30],[-3.68,-1.4,1.13],
+      [2.65,-2.15,1.41],[-2.5,-1.85,.97],[3.85,2.80,.89]].entries()){
+      const x=cx+dx,z=cz+dz;sponges(x,floorAt(x,z)-.05,z,h,i%3!==1);
+      brainCoral(x+Math.sign(dx)*.72,z+.48,h*.59,i%2?0xd4af71:0x91bdae);
+    }
+    for(const [dx,dz,h] of [[-2.15,.84,1.29],[2.20,.91,1.54],[-2.25,-.78,.94],
+      [2.40,-1.16,.92],[-3.5,2.7,.96],[3.63,-2.26,1.12],[-3.55,-2.00,.81]]){
+      const x=cx+dx,z=cz+dz;flowerCoral(x,floorAt(x,z)+.10,z,h);
+    }
+    for(const [dx,dz,w] of [[-2.58,.2,1.9],[2.75,-.27,1.72],[3.43,1.16,1.18],[-3.84,-1.32,1.20]]){
+      const x=cx+dx,z=cz+dz;
+      shelfTable(x,floorAt(x,z)+.37,z,w,dx<0?[0x995b6e,0xd58d94,0xffd9a8]:[0x827552,0xc9ad72,0xffdf98]);
+    }
+    for(const i of [3,5,8]){
+      const p=sections[i].reduce((a,b)=>a[1]>b[1]?a:b);
+      if(i===5)sponges(p[0],p[1]-.09,p[2],.76,true);
+      else flowerCoral(p[0],p[1]-.10,p[2],.79);
+    }
+  }
+  // Near, middle, and far colonies follow both crests; the fish wall and cargo shelf stay clear.
+  for(const [cx,cz,rx,rz] of [[-14,-7.8,12.3,13.0],[-20.1,-34.2,12.6,14.4]]){
+    for(let i=0;i<78;i++){
+      const angle=i*2.39996,rad=range(.42,1.06),x=cx+rx*rad*Math.cos(angle),z=cz+rz*rad*Math.sin(angle);
+      if(Math.hypot(x-cargoTarget.x,z-cargoTarget.z)<4.8)continue;
+      const y=floorAt(x,z),size=range(.47,1.42);
+      part(terrain,stone,x,y-.13,z,size*.98,size*.66,size*.88,i%4===0?0x976d69:0xaa916c,1,range(-.32,.32),angle,range(-.2,.2));
+      blocked(x,z,size*.63,y-.2,size*.7);
+      const top=y+size*.42;
+      if(i%5===0)colony(x,top,z,range(1.23,2.50),'table',tableTones);
+      else if(i%6===0)colony(x,top,z,range(.70,1.48),'elkhorn',antlerTones);
+      else if(i%3===0)softCoral(x,top,z,range(.64,1.14),i%2);
+    }
+  }
+  for(const [x,z,size] of [[-4.6,1.2,.93],[-3.7,-1.2,.94],[-5.8,-2.1,1.45],[-4.8,-7,1.02],
+    [-5.8,-10.4,1.27],[-4.2,-13.8,.88],[-4.9,-15.2,1.18],[-5.5,-18.1,.95],[-6.8,-20.2,.90],[-9.6,-22.9,1.14]]){
+    const y=floorAt(x,z);
+    part(terrain,stone,x,y-.18,z,size*1.12,size*.64,size*.76,0xa88676,1,.10,x);
+    softCoral(x,y+size*.37,z,size*.87,x< -5?1:0);
+    blocked(x,z,size*.67,y-.18,size*.69);
+  }
+  shallowGarden();fanWall();sandArch();
+
+  // Salvage field: hollow maritime sanitary ware, iron frames and mineral-stained pipework.
+  // A revolved cross-section closes around the inside of each bowl as well as its outside.
+  function vessel(profile){
+    return new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),14);
+  }
+  const pan=vessel([[.04,.015],[.17,.015],[.17,.09],[.12,.17],[.14,.28],[.245,.32],
+    [.29,.47],[.296,.54],[.279,.56],[.241,.555],[.229,.482],[.168,.395],[.076,.345],[.042,.34]]);
+  const basin=vessel([[.025,.025],[.09,.03],[.17,.082],[.31,.21],[.337,.267],
+    [.327,.288],[.292,.285],[.264,.228],[.144,.125],[.044,.102]]);
+  const pedestal=vessel([[.03,.01],[.16,.012],[.15,.08],[.104,.18],[.099,.48],[.145,.58]]);
+  const tire=new T.TorusGeometry(.32,.10,6,16),pipe=new T.CylinderGeometry(1,1,1,10,1,true);
+  const porcelain=[0xe9e3c9,0xd3d6c4,0xeee8d5,0xbfc7b3,0xd8ceb5];
+  const cargoPieces=[[-8,-28,0,.38,.02],[-7.1,-29.3,0,2.0,-.24],[-9.55,-27.1,1,-1.2,.10],
+    [-7.68,-25.7,0,1.3,.48],[-9.7,-30.05,0,-1.36,-.80],[-6.5,-31.1,2,.54,.31],
+    [-8.15,-32.0,1,.31,.15],[-10.65,-28.95,0,-2.4,.13],[-7.35,-27.1,2,-1.05,-.35],
+    [-8.82,-30.6,0,1.76,.16],[-5.98,-28.8,0,.2,.72],[-11.2,-31.6,2,-.88,-.23],
+    [-5.88,-33.1,0,-1.8,.11],[-8.96,-24.56,1,.98,.24]];
+  for(const [i,[initialX,z,shape,angle,roll]] of cargoPieces.entries()){
+    // Loose fittings settle on the sandy ledge rather than balancing upright on the wall.
+    let x=initialX;
+    for(let n=0;n<6 && Math.abs(floorAt(x-.32,z)-floorAt(x+.32,z))>.30;n++)x+=.35;
+    const y=floorAt(x,z)-.035,hue=porcelain[i%porcelain.length];
+    const rot=new T.Quaternion().setFromEuler(new T.Euler(.05,angle,roll,'YXZ'));
+    const origin=new T.Vector3(x,y+Math.abs(Math.sin(roll))*.24,z),offset=new T.Vector3();
+    function fixture(g,dx,dy,dz,sx,sy,sz,color){
+      offset.set(dx,dy,dz).applyQuaternion(rot).add(origin);
+      transform.position.copy(offset);transform.quaternion.copy(rot);transform.scale.set(sx,sy,sz);
+      bake(cargo,g,color,5);
+    }
+    if(shape===0){
+      fixture(pan,0,0,0,1.05,1,1.34,hue);
+      fixture(box,0,.48,-.33,.46,.12,.22,hue);
+      for(const dx of [-.155,.155])fixture(stone,dx,.551,-.34,.021,.010,.024,0x787f70);
+      fixture(stone,0,.34,.001,.049,.012,.058,0x667666);
+      if(i===0||i===4||i===10){
+        fixture(box,0,.69,-.385,.45,.37,.16,hue);
+        fixture(box,0,.88,-.385,.472,.046,.19,hue);
+        fixture(box,-.156,.805,-.292,.064,.018,.020,0x9a8c75);
+      }
+    }else{
+      if(shape===1)fixture(pedestal,0,0,0,.88,1,.84,hue);
+      const h=shape===1?.54:0;
+      fixture(basin,0,h,0,1.25,1,.93,hue);
+      fixture(box,0,h+.246,-.24,.51,.076,.15,hue);
+    }
+    // Beds are shaped, so trace this soft contact patch back onto the substrate.
+    const radius=shape===2?.42:.32;
+    const c=[x,floorAt(x,z)+.018,z];
+    for(let j=0;j<10;j++){
+      const end=n=>{const a=tau*n/10+angle,xx=x+radius*Math.cos(a),zz=z+radius*1.17*Math.sin(a);
+        return [xx,floorAt(xx,zz)+.018,zz];};
+      triangle(terrain,c,end(j+1),end(j),0xbcae90,0);
+    }
+    blocked(x,z,.40,y,.88);
+  }
+  // Corroded freight framing lies in broken sections, with fittings piled on either side.
+  for(const [x,z,len,angle] of [[-10.85,-30.9,4.2,-.38],[-9.7,-33.1,2.72,1.12],[-6.65,-25.0,1.9,.68]]){
+    for(const side of [-.32,.32]){
+      const xx=x+Math.cos(angle)*side,zz=z-Math.sin(angle)*side,y=floorAt(xx,zz);
+      part(terrain,box,xx,y+.11,zz,.085,.17,len,0x85533e,4,0,angle);
+      part(terrain,box,xx,y+.18,zz,.18,.038,len,0x8d6651,4,0,angle);
+    }
+    for(const offset of [-.40,0,.40]){
+      const xx=x+Math.sin(angle)*offset*len,zz=z+Math.cos(angle)*offset*len;
+      part(terrain,box,xx,floorAt(xx,zz)+.16,zz,.85,.08,.10,0x716b54,4,0,angle);
+    }
+  }
+  for(let i=0;i<8;i++){
+    const x=-5.7+range(-.66,.70),z=-30.9+range(-.75,.74),y=floorAt(x,z);
+    part(terrain,tire,x,y+.11+(i%3)*.08,z,1,1,1,i%3?0x53665a:0x756e51,4,range(.82,1.50),range(0,tau));
+  }
+  for(const [x,z,angle] of [[-10.7,-27.7,-.75],[-11.15,-27.6,-.58],[-6.89,-32.8,.24]]){
+    part(terrain,pipe,x,floorAt(x,z)+.16,z,.15,1.37,.15,0x8d6d50,4,1.53,angle);
+  }
+  // Small colonies have begun to grow on the older debris.
+  for(const [x,z] of [[-10.8,-31.1],[-6.95,-25.5],[-6.1,-31.3],[-10.58,-28.77]]){
+    softCoral(x,floorAt(x,z)+.09,z,.40,1);
+  }
+  // Low sand and coral rubble ground the fixtures and break up the tall rock faces.
+  for(let i=0;i<1080;i++){
+    const x=range(-38,27),z=range(-53,15);
+    if(x>7&&random()>.12)continue;
+    const r=range(.06,.30),y=floorAt(x,z);
+    part(terrain,stone,x,y-.04,z,r,range(.06,.19),r*range(.68,1.25),i%4?0xb5a68e:0x9c967a,1,range(-.2,.2),range(0,tau));
+  }
+  const clock={value:0};
+  const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide});
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.redSeaTime=clock;
+    shader.vertexShader='attribute float bend; attribute float substance; varying float reefKind; varying vec3 reefP; uniform float redSeaTime;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      reefKind=substance;reefP=position;
+      transformed.x+=bend*.068*sin(redSeaTime*1.62+position.z*.63);
+      transformed.z+=bend*.034*cos(redSeaTime*1.14+position.x*.62);`);
+    shader.fragmentShader='varying vec3 reefP; varying float reefKind; uniform float redSeaTime;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+      vec3 p=floor(reefP*20.)/20.;
+      float grain=fract(sin(dot(floor(p*6.),vec3(7.13,19.63,38.76)))*4375.55);
+      vec2 uv=p.xz;float stain=sin(p.x*3.5+p.y*4.8+sin(p.z*2.1))+cos(p.z*3.1-p.x*.98);
+      if(reefKind<.5){
+        float ripple=sin(uv.y*4.15+uv.x*1.35+1.04*sin(uv.x*.79)+.52*cos(uv.y*.9));
+        outgoingLight*=.83+.15*smoothstep(-.32,.66,ripple)+.05*grain;
+      }else if(reefKind<1.5){
+        float band=sin(p.y*6.+.95*sin(p.z*1.1)+p.x*.59);
+        outgoingLight*=.83+.20*smoothstep(-.80,.74,band)+.06*grain;
+        outgoingLight=mix(outgoingLight,outgoingLight*vec3(.63,.79,.68),smoothstep(.66,1.38,stain)*.60);
+      }else if(reefKind>4.5 && reefKind<5.5){
+        float scale=smoothstep(.72,1.53,stain+.38*grain);
+        outgoingLight=mix(outgoingLight,outgoingLight*vec3(.56,.58,.39),scale*.67);
+      }else if(reefKind>5.5){
+        // Keep delicate fan ribs and the sunlit edge of a table legible in shade.
+        outgoingLight+=diffuseColor.rgb*(reefKind<6.5?.52:reefKind>7.5?.42:.19);
+        if(reefKind>8.5){
+          float groove=sin(p.x*13.+1.88*sin(p.z*10.+p.y*5.)+.87*sin(p.y*19.));
+          outgoingLight*=.63+.40*smoothstep(-.5,.1,groove);
+        }else if(reefKind>7.5){
+          outgoingLight*=.83+.21*smoothstep(.20,.51,grain);
+        }
+      }
+      float beam=sin(uv.x*1.25+uv.y*.61+sin(uv.y*1.83-redSeaTime*.37)+redSeaTime*.43)+
+                 .67*cos(uv.y*2.01-uv.x*.43+redSeaTime*.42)+.27*sin(uv.x*3.7);
+      float net=(1.-smoothstep(.036,.165,abs(beam-.41)))*smoothstep(-12.,6.3,p.y);
+      outgoingLight+=vec3(.073,.093,.073)*net;
+      #include <opaque_fragment>`);
+  };
+  function mesh(dst,name){
+    const g=new T.BufferGeometry();
+    for(const [key,n] of [['position',3],['color',3],['substance',1],['bend',1]])g.setAttribute(key,new T.Float32BufferAttribute(dst[key],n));
+    g.computeVertexNormals();g.computeBoundingSphere();
+    const m=new T.Mesh(g,material);m.name=name;scene.add(m);return m;
+  }
+  const reefMesh=mesh(terrain,'红海双礁 · 断崖与砂质鞍部');
+  const cargoMesh=mesh(cargo,'约兰达号散落的陶瓷货物');
+  const sea=new T.Color(0x197d9b);
+  scene.background=sea;scene.fog=new T.FogExp2(sea,.034);
+  scene.add(new T.HemisphereLight(0xdff8fd,0x768b89,1.55));
+  const sun=new T.DirectionalLight(0xffe4bd,1.38);sun.position.set(9,16,5);scene.add(sun);
+  const ceilingMat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{clock,farWater:{value:sea}},
+    vertexShader:`varying vec3 seaP;uniform float clock;
+      void main(){vec4 p=modelMatrix*vec4(position,1.);p.y+=.05*sin(p.x*1.4+p.z*.46+clock*.9);seaP=p.xyz;
+      gl_Position=projectionMatrix*viewMatrix*p;}`,
+    fragmentShader:`varying vec3 seaP;uniform float clock;uniform vec3 farWater;
+      void main(){vec3 view=normalize(seaP-cameraPosition);vec2 p=floor(seaP.xz*13.)/13.;
+      float a=sin(p.y*2.4+p.x*.66+1.32*sin(p.x*.87-clock*.26)+clock*.82);
+      float b=cos(p.x*2.0-p.y*1.38+sin(p.y*.76+clock*.5));
+      float crease=1.-smoothstep(.02,.19,abs(a+.63*b-.39));
+      float orient=smoothstep(.17,.92,view.y);
+      vec3 sky=mix(vec3(.012,.24,.38),vec3(.30,.65,.65),orient*(.7+.18*a+.11*b))+
+        vec3(.28,.24,.16)*crease*orient;
+      gl_FragColor=vec4(mix(sky,farWater,smoothstep(12.,41.,distance(seaP,cameraPosition))),1.);
+      #include <colorspace_fragment>
+      }`});
+  const water=new T.Mesh(new T.PlaneGeometry(180,180,42,42),ceilingMat);
+  water.name='红海水面';water.rotation.x=-Math.PI/2;water.position.set(0,surfaceY,-14);scene.add(water);
+  return {bounds,depthRange:[3,22],landmarks,obstacles,surfaceY,floorAt,fishHome,reefMesh,cargoTarget,cargoMesh,guideRoute,
+    chartDescription:'船尾以北，西侧的鲨鱼礁峭壁外有笛鲷鱼墙。沿礁缘向西北经过鞍部，约兰达礁下的沙台散落着白色陶瓷货物。',
+    update(t){clock.value=t;}};
+};
+
+</script>
+<script>
+// Shark Reef's spawning aggregation and the smaller schools toward Yolanda Reef.
+window.createRedSeaFauna = function createRedSeaFauna(T, scene, reef) {
+  const root = new T.Group();
+  root.name = '穆罕默德角鱼群';
+  scene.add(root);
+  const home = reef.fishHome, tau = 2 * Math.PI, time = {value:0};
+  const kinds = [
+    {id:'snapper', name:'双斑笛鲷', length:.70, height:.167, width:.103,
+      back:0x914947, side:0xe09883, belly:0xf1cfb2, fin:0xac5654, count:216,
+      note:'成鱼背部红褐、两侧银红，鱼群转身时，体侧会成片闪亮。'},
+    {id:'barracuda', name:'金梭鱼', length:1.05, height:.067, width:.051,
+      back:0x536f75, side:0xa2c7bf, belly:0xe4e9d5, fin:0x718b83, count:19,
+      note:'尖长的下颌、细长的银色身形，背上两枚相隔很远的背鳍。'},
+    {id:'batfish', name:'燕鱼', length:.46, height:.302, width:.074,
+      back:0x798d85, side:0xd2d4b4, belly:0xe4dfb8, fin:0xbcaa64, count:16,
+      note:'圆盘形的银色侧面有深色竖带，背鳍和臀鳍伸得很高。'},
+    {id:'anthias',name:'金花鮨',habitat:'浅顶珊瑚花园',length:.26,height:.137,width:.061,
+      back:0xe16a25,side:0xff9a28,belly:0xffcf67,fin:0xd9634d,count:38,
+      note:'橙金色的鱼群在珊瑚顶上迎流游动。看眼睛下方的紫线和燕尾形的尾鳍。'},
+    {id:'butterfly',name:'红海面罩蝴蝶鱼',habitat:'浅顶珊瑚花园',length:.39,height:.276,width:.082,
+      back:0xf3b71d,side:0xffde37,belly:0xffe676,fin:0xffcc32,count:4,
+      note:'常常两条同行。柠檬黄色的扁圆身侧，有一块从眼睛延伸到脸颊的蓝灰色面罩。'},
+    {id:'lion',name:'印度蓑鲉',habitat:'柳珊瑚扇墙',length:.61,height:.18,width:.11,
+      back:0x78372a,side:0xa45239,belly:0xd29973,fin:0xb56852,count:3,
+      note:'红褐与奶白的条纹延伸到扇形胸鳍。看它轻摆鳍条，在海扇边悬停。'},
+    {id:'ribbonray',name:'蓝斑条尾魟',habitat:'沙坪珊瑚拱门',length:1,height:.10,width:.39,
+      back:0xb99a60,side:0xc4ab6b,belly:0xe9dbc0,fin:0xc2aa76,count:2,
+      note:'椭圆形的背盘布满亮蓝圆斑，尾侧有两道蓝纹。盘缘起伏时，它就从沙面滑过去了。'}
+  ];
+
+  // Paint both sides from one nearest-sampled flank. The first texel is
+  // reserved for solid fin pigments, so their tips do not pick up body markings.
+  function skin(kind) {
+    const w=80, h=38, data=new Uint8Array(w*h*4);
+    const back=new T.Color(kind.back), side=new T.Color(kind.side), belly=new T.Color(kind.belly);
+    const p=new T.Color(), dark=new T.Color(0x415153), red=new T.Color(0x9b5a58);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const u=x/(w-1), v=y/(h-1);
+      if(v<.49)p.copy(belly).lerp(side,v/.49);
+      else p.copy(side).lerp(back,(v-.49)/.51);
+      if(kind.id==='snapper'){
+        if(u>.17&&u<.70&&v>.32&&v<.76&&(x+((y>>1)%2))%5===0&&y%3===0)p.multiplyScalar(.90);
+        const lateral=.52+.075*Math.sin((u-.1)*3.4);
+        if(u>.16&&u<.74&&Math.abs(v-lateral)<.018)p.lerp(belly,.40);
+      }else if(kind.id==='barracuda'){
+        if(v>.51&&v<.85&&(u*9+.32*Math.abs(v-.68))%1<.13&&u<.72)p.lerp(dark,.64);
+        if(v>.40&&v<.46&&u<.77)p.lerp(belly,.70);
+      }else if(kind.id==='batfish'){
+        if(Math.abs(u-.48+.06*(v-.5))<.058 || Math.abs(u-.84+.10*(v-.55))<.043)p.lerp(dark,.90);
+        if(u>.49&&u<.57&&v>.17&&v<.28)p.lerp(dark,.68);
+      }else if(kind.id==='anthias'){
+        if(u>.53&&u<.84&&Math.abs(v-(.19+1.20*(u-.53)))<.035)p.setHex(0xc161a5);
+      }else if(kind.id==='butterfly'){
+        if(u<.70&&Math.sin(u*57+v*2.9)>.91)p.setHex(0xcba83d);
+        if(((u-.812)/.125)**2+((v-.53)/.22)**2<1)p.setHex(0x586c76);
+      }else if(kind.id==='lion'){
+        const stripe=(u*8.4+.46*v+.12*Math.sin(v*9+u*16))%1;
+        if(stripe<.30)p.setHex(stripe<.10?0xeed8ad:0xffe4c2);
+      }
+      const eye=((u-.833)/.043)**2+((v-.65)/.086)**2;
+      if(eye<1.7)p.setHex(eye<.63?0x142d34:0xe5bf72);
+      if(eye<.36&&v>.661)p.setHex(0xe5eadd);
+      if(u>.88&&Math.abs(v-(.430-.19*(u-.88)))<.021)p.lerp(dark,.88);
+      if(u>.70&&u<.79&&Math.abs(u-(.715+.115*(v-.44)**2))<.013&&v>.30&&v<.71)
+        p.lerp(kind.id==='snapper'?red:dark,.72);
+      if(x===0&&y===0)p.setHex(0xffffff);
+      p.convertLinearToSRGB();
+      const a=(y*w+x)*4;
+      data[a]=p.r*255; data[a+1]=p.g*255; data[a+2]=p.b*255; data[a+3]=255;
+    }
+    const tex=new T.DataTexture(data,w,h);
+    tex.colorSpace=T.SRGBColorSpace;
+    tex.magFilter=tex.minFilter=T.NearestFilter;
+    tex.needsUpdate=true;
+    return tex;
+  }
+
+  function fishBody(kind) {
+    const p=[],uv=[],colors=[],idx=[];
+    const white=new T.Color(0xffffff), fin=new T.Color(kind.fin);
+    const rib=fin.clone().multiplyScalar(.60), tip=fin.clone().lerp(white,.19);
+    function point(x,y,z,u,v,col=white){
+      const n=p.length/3;
+      p.push(x,y,z);uv.push(u,v);colors.push(col.r,col.g,col.b);
+      return n;
+    }
+    function facet(a,b,c,col){
+      for(const [x,y,z] of [a,b,c])idx.push(point(x,y,z,0,0,col));
+    }
+    const barracuda=kind.id==='barracuda', bat=kind.id==='batfish';
+    const butterfly=kind.id==='butterfly',lion=kind.id==='lion',anthias=kind.id==='anthias';
+    const h=kind.height, w=kind.width, sides=8;
+    const stations=butterfly ?
+      [[-.345,.18],[-.31,.56],[-.22,.89],[-.08,1],[.10,.94],[.22,.64],[.31,.35],[.41,.04]] :
+      lion ? [[-.36,.13],[-.26,.53],[-.11,.77],[.055,.96],[.21,1],[.32,.90],[.395,.53],[.43,.15]] : barracuda ?
+      [[-.36,.13],[-.29,.46],[-.11,.90],[.13,1],[.26,.80],[.36,.50],[.45,.25],[.505,.045]] :
+      bat ? [[-.31,.10],[-.25,.42],[-.17,.84],[-.036,1],[.09,.98],[.17,.78],[.23,.42],[.255,.075]] :
+      [[-.35,.13],[-.28,.39],[-.15,.77],[.00,.98],[.13,1],[.249,.86],[.35,.48],[.415,.08]];
+    const first=stations[0][0], last=stations[stations.length-1][0];
+    for(const [x,r] of stations)for(let j=0;j<=sides;j++){
+      const angle=tau*j/sides, sy=Math.sin(angle), u=(x-first)/(last-first);
+      const jaw=(barracuda?-.033:-.020)*Math.max(0,(u-.65)/.35);
+      point(x,h*r*sy+jaw,w*r*Math.cos(angle),u,.50+.48*sy);
+    }
+    for(let i=0;i<stations.length-1;i++)for(let j=0;j<sides;j++){
+      const a=i*(sides+1)+j,b=a+sides+1;
+      idx.push(a,b,a+1,b,b+1,a+1);
+    }
+    // Close the mouth and tail root even at extreme viewing angles.
+    for(const [row,endX] of [[0,first-.012],[stations.length-1,last+.008]]){
+      const n=point(endX,row?-.023:0,0,row?1:0,.46);
+      for(let j=0;j<sides;j++){
+        const a=row*(sides+1)+j;
+        if(row)idx.push(n,a+1,a);else idx.push(n,a,a+1);
+      }
+    }
+    const rootX=first+.035, tail=bat||butterfly?-.437:-.566;
+    for(const s of [-1,1]){
+      const lobe=[tail,s*(anthias?.255:bat||butterfly?.115:barracuda?.160:.154),0];
+      const edge=[rootX-.08,s*(bat?.082:.10),0];
+      facet([rootX,0,0],edge,lobe,rib);
+      facet([rootX,0,0],lobe,[bat||butterfly||lion?tail+.012:-.455,0,0],fin);
+      const shoulder=bat?.07:.16;
+      facet([shoulder,.006,s*w*.95],[shoulder-.17,-h*.64,s*w*1.62],[shoulder-.087,-h*.34,s*w*1.25],fin);
+    }
+    if(lion){
+      const cream=new T.Color(0xf7dfb6),brown=new T.Color(0x7d392e);
+      for(let j=0;j<12;j++){
+        const x=-.25+j*.041,top=h*(1.45+.55*Math.sin(j*.25));
+        facet([x-.013,h*.64,0],[x-.053,top,0],[x+.016,h*.81,0],j%3===0?cream:brown);
+      }
+      // The fan has coloured membranes between its rays and a comb of free tips.
+      for(const s of [-1,1]){
+        const base=[.16,-.015,s*.084];
+        function spoke(j,reach){
+          const a=.08+j*.196;
+          return [base[0]-.53*reach*Math.sin(a),base[1]+reach*(.07-.21*Math.sin(a*.89)),s*(.084+.39*reach*Math.cos(a*.74))];
+        }
+        for(let j=0;j<9;j++){
+          if(j<8)facet(base,spoke(j,.74),spoke(j+1,.74),j%2?brown:cream);
+          facet(spoke(j-.24,.70),spoke(j,1),spoke(j+.22,.70),j%2?cream:rib);
+        }
+        facet([.27,.08,s*.07],[.25,.255,s*.124],[.30,.09,s*.053],cream);
+      }
+    }else if(butterfly){
+      for(const s of [-1,1]){
+        facet([-.325,s*h*.32,0],[-.27,s*h*.85,0],[.07,s*h*.93,0],fin);
+        facet([-.27,s*h*.85,0],[-.15,s*h*1.08,0],[.07,s*h*.93,0],tip);
+      }
+    }else if(barracuda){
+      facet([-.22,h*.55,0],[-.17,h*1.72,0],[-.07,h*.86,0],rib);
+      facet([.00,h*.96,0],[.07,h*1.94,0],[.105,h*.97,0],fin);
+      facet([-.22,-h*.55,0],[-.17,-h*1.71,0],[-.07,-h*.86,0],fin);
+    }else if(bat){
+      for(const s of [-1,1]){
+        facet([-.239,s*h*.44,0],[-.234,s*h*1.42,0],[.059,s*h*.93,0],rib);
+        facet([-.234,s*h*1.42,0],[-.111,s*h*1.60,0],[.059,s*h*.93,0],fin);
+        facet([-.111,s*h*1.60,0],[.12,s*h*.79,0],[.059,s*h*.93,0],tip);
+      }
+    }else{
+      facet([-.255,h*.45,0],[-.20,h*1.31,0],[.16,h*.94,0],fin);
+      facet([-.20,h*1.31,0],[.09,h*1.46,0],[.16,h*.94,0],rib);
+      facet([-.24,-h*.50,0],[-.20,-h*1.25,0],[-.04,-h*.86,0],fin);
+    }
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(p,3));
+    g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+    g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
+    return g;
+  }
+  function rayBody(){
+    const xyz=[],colors=[],indices=[];
+    const sand=new T.Color(0xbfa16c),rim=new T.Color(0xdcca95),ivory=new T.Color(0xf2dfbd);
+    const blue=new T.Color(0x2589d4),aqua=new T.Color(0x54caf4),eye=new T.Color(0x263931);
+    function vertex(x,y,z,color){
+      xyz.push(x,y,z);colors.push(color.r,color.g,color.b);return xyz.length/3-1;
+    }
+    const rx=.40,rz=.35,center=.045,edges=28;
+    const height=(x,z)=>.028+.11*Math.sqrt(Math.max(0,1-((x-center)/rx)**2-(z/rz)**2));
+    const tip=vertex(center,height(center,0),0,sand),bottom=vertex(center,-.034,0,ivory);
+    const rings=[];
+    for(const r of [.30,.62,.84,1]){
+      const ring=[];
+      for(let j=0;j<edges;j++){
+        const a=j*tau/edges,x=center+rx*r*Math.cos(a),z=rz*r*Math.sin(a);
+        ring.push(vertex(x,height(x,z),z,r===1?rim:sand));
+      }
+      rings.push(ring);
+    }
+    for(let j=0;j<edges;j++){
+      const k=(j+1)%edges;
+      indices.push(tip,rings[0][k],rings[0][j],bottom,rings[3][j],rings[3][k]);
+      for(let r=1;r<rings.length;r++){
+        const a=rings[r-1],b=rings[r];
+        indices.push(a[j],a[k],b[j],a[k],b[k],b[j]);
+      }
+    }
+    function oval(x,z,sx,sz,border,fill,rise=0){
+      const cy=height(x,z),c=vertex(x,cy+.011+rise,z,fill);
+      const inn=[],out=[];
+      for(let j=0;j<8;j++){
+        const dx=sx*Math.cos(j*tau/8),dz=sz*Math.sin(j*tau/8);
+        inn.push(vertex(x+dx*.66,height(x+dx*.66,z+dz*.66)+.012+rise*.61,z+dz*.66,fill));
+        out.push(vertex(x+dx,height(x+dx,z+dz)+.008,z+dz,border));
+      }
+      for(let j=0;j<8;j++){
+        const k=(j+1)%8;indices.push(c,inn[k],inn[j],inn[j],inn[k],out[j],inn[k],out[k],out[j]);
+      }
+    }
+    for(const sign of [-1,1]){
+      [[.26,.12,.020],[.21,.19,.029],[.10,.23,.019],[.04,.274,.028],[-.084,.224,.032],
+       [-.19,.145,.020],[-.194,.062,.029],[-.039,.128,.021],[.105,.060,.024]].forEach(([x,z,s])=>
+        oval(x+.011*sign,z*sign,s,s*.86,blue,aqua));
+      oval(.252,sign*.068,.033,.028,rim,eye,.030);
+      oval(.166,sign*.066,.028,.017,sand,eye);
+    }
+    // The tail's blue lateral stripes are painted between its top and underside.
+    const tail=[];
+    for(const [x,r] of [[-.235,.069],[-.37,.044],[-.61,.029],[-.82,.020],[-1.02,.008]]){
+      const ring=[];
+      for(let j=0;j<8;j++){
+        const a=j*tau/8;ring.push(vertex(x,.011+Math.sin(a)*r*.70,Math.cos(a)*r,
+          j===0||j===4?blue:j<4?sand:ivory));
+      }
+      tail.push(ring);
+    }
+    for(let n=1;n<tail.length;n++)for(let j=0;j<8;j++){
+      const a=tail[n-1],b=tail[n],k=(j+1)%8;indices.push(a[j],a[k],b[j],a[k],b[k],b[j]);
+    }
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
+    g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+    g.setIndex(indices);g.computeVertexNormals();g.computeBoundingSphere();return g;
+  }
+  const schools=kinds.map(kind=>{
+    const ray=kind.id==='ribbonray',lion=kind.id==='lion';
+    const g=ray?rayBody():fishBody(kind), clockPhases=Float32Array.from({length:kind.count},(_,i)=>i*2.39996);
+    g.setAttribute('redBeat',new T.InstancedBufferAttribute(clockPhases,1));
+    const m=new T.MeshPhongMaterial({map:ray?null:skin(kind),vertexColors:true,side:T.DoubleSide,
+      specular:kind.id==='snapper'?0x584540:0x455e61,shininess:24});
+    m.customProgramCacheKey=()=>ray?'ribbonray':lion?'lion':'reef-swimmer';
+    m.onBeforeCompile=shader=>{
+      shader.uniforms.redSeaClock=time;
+      shader.vertexShader='uniform float redSeaClock; attribute float redBeat;\n'+shader.vertexShader;
+      const flex=ray?
+        'transformed.y+=.073*pow(min(abs(position.z)/.35,1.),1.7)*sin(redSeaClock*3.1+redBeat-position.x*8.);'+
+        'transformed.z+=.087*smoothstep(.32,1.02,-position.x)*sin(redSeaClock*2.3+redBeat+position.x*5.);':
+        lion?'float spread=smoothstep(.10,.42,abs(position.z));transformed.y+=.054*spread*sin(redSeaClock*2.8+redBeat+position.x*4.);'+
+        'transformed.z+=sign(position.z)*.048*spread*cos(redSeaClock*2.8+redBeat);':
+        'float flex=pow(clamp((.16-position.x)/.69,0.,1.),1.7);transformed.z+=.116*flex*sin(redSeaClock*6.5+redBeat+position.x*3.8);';
+      shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+flex);
+    };
+    const mesh=new T.InstancedMesh(g,m,kind.count), shade=new T.Color();
+    for(let i=0;i<kind.count;i++){
+      const variation=.93+.072*Math.sin(i*21.47);
+      shade.setRGB(variation,variation,variation);
+      mesh.setColorAt(i,shade);
+    }
+    mesh.name=kind.name+'群';
+    if(kind.id!=='snapper')mesh.userData.speciesName=kind.name;
+    if(kind.habitat)mesh.userData.habitat=kind.habitat;
+    mesh.userData.fieldNote=kind.note;
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    // Accommodates the entire path, even after the observable anchor moves.
+    mesh.boundingSphere=new T.Sphere(new T.Vector3(),46);
+    root.add(mesh);return mesh;
+  });
+  const [wall,barracudas,batfish]=schools;
+  const slots=[{along:.08,across:-.93,up:.10}];
+  // A seeded, irregular distribution stays organic even viewed end-on along the reef.
+  let seed=187019;
+  function signedRandom(){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return seed/2147483648-1;
+  }
+  while(slots.length<wall.count){
+    const along=signedRandom(),across=signedRandom(),up=signedRandom();
+    if(along*along+across*across+up*up>=1)continue;
+    const clear=slots.every(s=>((s.along-along)*7.5)**2+((s.across-across)*2.65)**2+((s.up-up)*2.45)**2>.56**2);
+    if(clear)slots.push({along,across,up});
+  }
+  const pose=new T.Object3D();
+  function place(mesh,i,x,y,z,vx,vy,vz,bank,size){
+    pose.position.set(x-mesh.position.x,y-mesh.position.y,z-mesh.position.z);
+    pose.rotation.set(bank,Math.atan2(-vz,vx),Math.atan2(vy,Math.hypot(vx,vz)),'YXZ');
+    pose.scale.setScalar(size);
+    pose.updateMatrix();mesh.setMatrixAt(i,pose.matrix);
+  }
+  function wallPass(t){
+    for(let i=0;i<slots.length;i++){
+      const {along,across,up}=slots[i];
+      // The change of bearing propagates from one end to the other. Individuals
+      // keep swimming forward through the turn rather than swivelling in place.
+      const a=t*.29+along*1.33+across*.21, s=Math.sin(a),c=Math.cos(a);
+      const rx=1.94+.24*across, rz=2.45+.32*up;
+      const x=home.x+3.4+3.35*along+2.30*across+rx*s;
+      const z=home.z-.8+7.50*along-1.42*across+rz*c;
+      const w=.69*a+along*1.8, bob=t*.72+i*2.19;
+      const y=home.y+.25+2.46*up+.54*Math.sin(w)+.13*Math.sin(bob);
+      if(i===0)wall.position.set(x,y,z);
+      place(wall,i,x,y,z,rx*.29*c,.108*Math.cos(w)+.094*Math.cos(bob),-rz*.29*s,
+        .11*Math.sin(a+.4)+.045*Math.sin(bob),kinds[0].length*(1+.16*Math.sin(i*3.875)));
+    }
+    wall.instanceMatrix.needsUpdate=true;
+  }
+  const shelfRocks=reef.obstacles.filter(o=>o.x+o.r>-13 && o.x-o.r<7 && o.z+o.r>-33 && o.z-o.r<-14);
+  function batfishHeight(x,z){
+    let y=reef.floorAt(x,z)+2.02;
+    for(const rock of shelfRocks){
+      const clearance=Math.hypot(x-rock.x,z-rock.z)-rock.r;
+      if(clearance<1.3){
+        const lift=1-T.MathUtils.smoothstep(clearance,.32,1.3);
+        y+=Math.max(0,rock.maxY+1.14-y)*lift;
+      }
+    }
+    return y;
+  }
+  function companions(mesh,kind,t) {
+    const bat=mesh===batfish;
+    for(let i=0;i<mesh.count;i++){
+      const near=i<(bat?9:11),n=near?i:i-(bat?9:11);
+      const cx=bat?(near?-8:1.4):(near?10.2:3.8);
+      const cz=bat?(near?-28:-19):(near?-16:-33);
+      const rx=(bat?2.1:4.8)+.29*Math.sin(n*2.23);
+      const rz=(bat?2.4:5.5)+.36*Math.cos(n*1.87);
+      const rate=bat?.15:.20, a=t*rate+n*(bat?.28:.195)+(near?.25:2.5);
+      const s=Math.sin(a),c=Math.cos(a);
+      const x=cx+rx*s,z=cz+rz*c;
+      const vx=rate*rx*c,vz=-rate*rz*s, wave=t*.58+i*1.86;
+      // Batfish travel over the cargo shelf, while barracudas cruise the upper water.
+      const base=bat?batfishHeight(x,z):reef.surfaceY-(near?3.8:4.9);
+      const y=base+.42*Math.sin(n*2.42)+.13*Math.sin(wave);
+      const slope=bat?(batfishHeight(x+vx*.06,z+vz*.06)-base)/.06:0;
+      place(mesh,i,x,y,z,vx,slope+.075*Math.cos(wave),vz,.052*Math.sin(a),kind.length*(1+.14*Math.sin(i*4.53)));
+    }
+    mesh.instanceMatrix.needsUpdate=true;
+  }
+  // Build closed routes once, including seabed and rock clearance. A fish may
+  // follow the height of a ridge without evaluating the reef field each frame.
+  function habitatRoute(id,i){
+    const pod=i%3, pair=Math.floor(i/2), sign=i%2?1:-1;
+    if(id==='anthias')return {
+      x:-14+pod*1.52+1.1*signedRandom(),z:-3+pod*.61+1.4*signedRandom(),
+      rx:.82+.47*signedRandom(),rz:1.25+.48*signedRandom(),base:5.86+.44*signedRandom(),
+      clearance:1.22+.46*signedRandom(),speed:.075+.011*signedRandom(),phase:signedRandom(),dart:.12};
+    if(id==='butterfly')return {
+      x:-14.6+pair*3.4+.17*sign,z:-4.8+pair*1.5+.12*sign,rx:1.28,rz:1.64,
+      base:5.20+pair*.30+.08*sign,clearance:1.04+.08*sign,speed:.049,phase:.16*pair+.031*sign,dart:.04};
+    if(id==='lion')return {
+      x:-3.40+.22*i,z:-12.8-i*1.44,rx:.42,rz:.59,base:1.52-i*.41,
+      clearance:1.0,speed:.022+.002*i,phase:.26*i,dart:.05};
+    // These tracks run along the open sand contours, clear of the encrusted feet of the arch.
+    return {x:1.43-i*.18,z:-31.43-i*5.84,rx:.54,rz:1.03,base:-Infinity,
+      clearance:.53+i*.025,speed:.037+i*.003,phase:i*.39,dart:.015};
+  }
+  const habitatPaths=[];
+  for(let k=3;k<kinds.length;k++){
+    const kind=kinds[k],mesh=schools[k];
+    for(let i=0;i<mesh.count;i++){
+      const route=habitatRoute(kind.id,i),knots=[];
+      const nearRocks=reef.obstacles.filter(o=>Math.abs(o.x-route.x)<o.r+route.rx+1.4&&
+        Math.abs(o.z-route.z)<o.r+route.rz+1.4);
+      for(let j=0;j<64;j++){
+        const a=tau*j/64,x=route.x+route.rx*Math.cos(a),z=route.z+route.rz*Math.sin(a);
+        let y=Math.max(route.base,reef.floorAt(x,z)+route.clearance);
+        for(const rock of nearRocks){
+          const gap=Math.hypot(rock.x-x,rock.z-z)-rock.r;
+          if(gap<1.15){
+            const weight=1-T.MathUtils.smoothstep(gap,.31,1.15);
+            y+=Math.max(0,rock.maxY+.60-y)*weight;
+          }
+        }
+        y+=.055*(1+Math.sin(2*a+i*.31));
+        knots.push(new T.Vector3(x,Math.min(reef.surfaceY-.54,y),z));
+      }
+      if(kind.id==='ribbonray'){
+        const cruisingHeight=Math.max(...knots.map(p=>p.y));
+        for(const p of knots)p.y=T.MathUtils.lerp(cruisingHeight,p.y,.30);
+      }
+      habitatPaths.push({mesh,i,route,curve:new T.CatmullRomCurve3(knots,true,'catmullrom',.50),
+        size:kind.length*(1+.10*Math.sin(i*4.83))});
+    }
+  }
+  const head=new T.Vector3(),next=new T.Vector3();
+  function residents(t){
+    for(const fish of habitatPaths){
+      const {mesh,i,curve,route,size}=fish;
+      const a=t*route.speed+route.phase;
+      const u=T.MathUtils.euclideanModulo(a+route.dart*Math.sin(a*tau)/tau,1);
+      curve.getPoint(u,head);curve.getPoint((u+.0006)%1,next).sub(head);
+      place(mesh,i,head.x,head.y,head.z,next.x,next.y,next.z,.036*Math.sin(a*tau),size);
+    }
+    for(let k=3;k<schools.length;k++)schools[k].instanceMatrix.needsUpdate=true;
+  }
+  function update(t) {
+    time.value=t;
+    if(!root.visible||!root.parent.visible)return;
+    wallPass(t);
+    companions(barracudas,kinds[1],t);
+    companions(batfish,kinds[2],t);
+    residents(t);
+  }
+  update(0);
+  return {fishTarget:wall,commonTargets:schools.slice(1),get fishVisible(){return root.visible;},update};
+};
+
+</script>
+<script>
 const diveBoatLayout={
   "deckY": 0.82,
   "boardingLadder": {"x":0,"z":6.05,"halfWidth":0.47},
@@ -8983,11 +10061,14 @@ function createDiveBoat(T, scene, surfaceY, siteId='garden') {
       return [x+rx*(2*u-1)+.40*base*Math.sin(row*.9+u*8+seed),
         height*base*peaks*line[1],z+span*line[0]+.5*base*Math.sin(u*13+seed)];
     }
-    const slopes=[0x88b3ad,0x629d94,0x478788,0x438888,0x69a394,0x9ab79b,0xf1d6a0];
+    const slopes=siteId==='redsea'
+      ?[0xac9890,0xb5927a,0xc49f79,0xc39b72,0xdcb890,0xe3c598,0xf3d7a8]
+      :[0x88b3ad,0x629d94,0x478788,0x438888,0x69a394,0x9ab79b,0xf1d6a0];
     for(let i=0;i<steps;i++)for(let row=0;row<7;row++){
       const edge=ridge(i,row),next=ridge(i+1,row),high=ridge(i,row+1),highNext=ridge(i+1,row+1);
       const variation=(i*7+row*3+Math.floor(seed*10))%13;
-      const tint=row===2&&variation<3?0x578f89:row===4&&variation<4?0x78a48d:slopes[row];
+      const tint=row===2&&variation<3?(siteId==='redsea'?slopes[1]:0x578f89)
+        :row===4&&variation<4?(siteId==='redsea'?slopes[3]:0x78a48d):slopes[row];
       quad(edge,next,highNext,high,tint);
       if(row===6&&variation<5){
         const at=(a,b,t)=>a.map((val,j)=>val+(b[j]-val)*t+(j===1?.016:0));
@@ -9009,7 +10090,12 @@ function createDiveBoat(T, scene, surfaceY, siteId='garden') {
       quad(crown,mid,tip,leaf,k%2?0x77a58b:0x6a9a83);
     }
   }
-  if(siteId==='holchan'){
+  if(siteId==='redsea'){
+    // The Sinai coast is bare limestone, with a low terrace in front of inland ridges.
+    island(-47,-27,26,6,5.7,1.34);
+    island(-30,-44,24,5,8.6,2.73);
+    island(-49,9,13,19,2.4,.67);
+  }else if(siteId==='holchan'){
     island(-49,4,7,28,.85,1.55);
     island(-44,-39,19,3.5,1.05,2.1);
     palm(-37,-39,.92,.13);palm(-38,-39.1,.73,-.08);
@@ -10243,9 +11329,15 @@ function createGearBrief(T, onOpen, onClose) {
 <script>
 (async () => {
   const stage = el('dive'), canvas = el('oceanView');
-  const holChan=new URLSearchParams(window.location.search).get('site')==='holchan';
-  const siteId=holChan?'holchan':'garden', siteName=holChan?'霍尔陈水道':'珊瑚花园';
-  const targetName=holChan?'南方魟':'小丑鱼';
+  const sites={
+    garden:{name:'珊瑚花园',target:'小丑鱼',waters:'船潜 · 珊瑚礁',reef:createReefModel},
+    holchan:{name:'霍尔陈水道',target:'南方魟',waters:'伯利兹 · 堡礁水道',reef:createHolChanReef,fauna:createHolChanFauna},
+    redsea:{name:'穆罕默德角',target:'双斑笛鲷',waters:'埃及红海 · 双礁峭壁',reef:createRedSeaReef,fauna:createRedSeaFauna}
+  };
+  const requestedSite=new URLSearchParams(window.location.search).get('site');
+  const siteId=Object.hasOwn(sites,requestedSite)?requestedSite:'garden';
+  const site=sites[siteId],siteName=site.name,targetName=site.target;
+  const holChan=siteId==='holchan',redSea=siteId==='redsea';
   stage.dataset.site=siteId;
   stage.querySelector('.site h1').textContent=siteName;
   stage.setAttribute('aria-label','第一人称船潜 · '+siteName);
@@ -10268,17 +11360,58 @@ function createGearBrief(T, onOpen, onClose) {
       '20577b','28729a','428bb0','65aaca','86c0d7','a8d3df','c4e1e5','e3f0eb',
       '392535','563644','714134','965939','bd784c','d38a66','e9a177','f7bb8d',
       'd88b23','f3b329','ffd449','ffea80','1a817f','2aa69b','67d2bf',
-      ...(holChan?['386c55','508363','74996d','a8be8c','bfc7a0','d9d3a9','b3c8aa']:[])]
+      ...(holChan?['386c55','508363','74996d','a8be8c','bfc7a0','d9d3a9','b3c8aa']:[]),
+      ...(redSea?['092f56','10517c','177bab','82a8b0','a35452','bd7970','d29c89','d5c5af','e8ddca',
+        '7969ae','bb94d6','639ba6','ed754d']:[])]
   });
   renderer.info.autoReset = false;
   const scene = new THREE.Scene();
-  const reef = holChan ? createHolChanReef(THREE,scene) : createReefModel(THREE,scene);
-  const gardens = holChan ? null : plantCoralGardens(THREE,scene,reef);
-  const closeReef = holChan ? null : addReefCloseDetail(THREE,scene);
+  const reef = site.reef(THREE,scene);
+  const gardens = siteId==='garden' ? plantCoralGardens(THREE,scene,reef) : null;
+  const closeReef = siteId==='garden' ? addReefCloseDetail(THREE,scene) : null;
   const occluders = [reef.reefMesh,reef.tentacles,gardens?.mesh,closeReef].filter(Boolean);
-  const localFauna = holChan ? createHolChanFauna(THREE,scene,reef) : null;
+  const localFauna = site.fauna?.(THREE,scene,reef);
   const life = createReefWildlife(THREE,scene,reef.fishHome,reef,localFauna);
-  const observableFish=holChan?[life.fishTarget,...localFauna.commonTargets]:[life.fishTarget];
+  const observables=[life.fishTarget,...(localFauna?.commonTargets||[])];
+  if(reef.cargoMesh)observables.push(reef.cargoMesh);
+  const fieldNotes=new Map(), sightings=new Set();
+  const logKey='reef-cove.redsea.sightings.v1';
+  if(redSea){
+    fieldNotes.set(targetName,life.fishTarget.userData.fieldNote);
+    for(const mesh of localFauna.commonTargets){
+      const {speciesName,fieldNote,habitat}=mesh.userData;
+      if(speciesName)fieldNotes.set(speciesName,(habitat?habitat+'。':'')+fieldNote);
+    }
+    readSightings();
+    showSightings();
+  }
+  function readSightings(){
+    try{
+      const saved=JSON.parse(localStorage.getItem(logKey));
+      if(Array.isArray(saved))for(const name of saved)if(fieldNotes.has(name))sightings.add(name);
+    }catch{/* The current dive keeps its notes when browser storage is unavailable. */}
+  }
+  function showSightings(){
+    const count=el('redSeaSightingCount'),list=el('redSeaSightingList');
+    count.textContent='已辨认 '+sightings.size+' 种';
+    list.replaceChildren();
+    if(!sightings.size){list.textContent='靠近一条鱼，瞄准按回车或直接点它，就能在这里留下观察笔记。';return;}
+    for(const name of sightings){
+      const row=document.createElement('p'),title=document.createElement('strong');
+      title.textContent=name;
+      row.append(title,' · '+fieldNotes.get(name));
+      list.append(row);
+    }
+  }
+  function recordSighting(name){
+    if(!redSea||sightings.has(name))return false;
+    readSightings();
+    const isNew=!sightings.has(name);
+    sightings.add(name);
+    try{localStorage.setItem(logKey,JSON.stringify([...sightings]));}catch{}
+    showSightings();
+    return isNew;
+  }
   const underwaterBackdrop = scene.background, underwaterFog = scene.fog;
   const underwaterScenery = new THREE.Group();
   underwaterScenery.add(...scene.children.filter(node=>!node.isLight && node!==life.guide));
@@ -10318,6 +11451,8 @@ function createGearBrief(T, onOpen, onClose) {
   let elapsed = 0, last = 0, request = 0, lastDepth = '', noticeUntil = 0;
   let width = 1, height = 1;
   let location = 'deck', walkingToGate = false, deckCue = '', surfaceLead = 1;
+  let cargoSeen=false;
+  const habitats=reef.landmarks.filter(mark=>mark.cue),visitedHabitats=new Set();
   let deckLevel='lower',deckRoute=[],stepDistance=0,gait=0;
   let entryAge = 0, entryYaw = 0, entryPitch = 0;
   const entryFrom = new THREE.Vector3();
@@ -10336,6 +11471,8 @@ function createGearBrief(T, onOpen, onClose) {
   function startFullTank() {
     tankBar=fullTankBar;
     surfaceAirOnly=false;
+    cargoSeen=false;
+    visitedHabitats.clear();
     diveSeconds=0;
     updateTime(0);
     paintTankPressure(tankBar);
@@ -10386,7 +11523,7 @@ function createGearBrief(T, onOpen, onClose) {
     delete stage.dataset.atSurface;
     delete stage.dataset.deckArea;
     el('helpTitle').textContent = place==='water' ? '游泳操作' : '甲板操作';
-    el('siteContext').textContent = {water:holChan?'伯利兹 · 堡礁水道':'船潜 · 珊瑚礁',deck:returned?'船潜 · 船尾甲板':'船潜 · 出发甲板',entry:'船潜 · 入水',boarding:'船潜 · 登船'}[place];
+    el('siteContext').textContent = {water:site.waters,deck:returned?'船潜 · 船尾甲板':'船潜 · 出发甲板',entry:'船潜 · 入水',boarding:'船潜 · 登船'}[place];
     canvas.setAttribute('aria-label',place==='water' ? waterLabel : '船上甲板。W、S 走动，左右方向键转身。沿餐舱外侧可到船头，侧梯可上二楼。按回车前往船尾或入水。');
     stick.setAttribute('aria-label',place==='water' ? '游泳摇杆。前推踢蹼，推到前方外圈加速，水下耗气翻倍。左右转身，后推减速。' : '甲板摇杆。左右转身，前后走动。');
     el('moveHelp').open = false;
@@ -10423,7 +11560,7 @@ function createGearBrief(T, onOpen, onClose) {
       lower:['主甲板','沿餐舱外侧走到船头，或从舷侧楼梯上二楼。']
     };
     const [title,message]=returned && (cue==='ready'||cue==='lower')
-      ?['回到甲板了','本潜 '+el('elapsed').textContent+' · 余压 '+Math.ceil(tankBar)+' bar'+(phase==='found'?' · 已认出'+targetName+'。':'。')+' 下次入水会换上满瓶。']
+      ?['回到甲板了','本潜 '+el('elapsed').textContent+' · 余压 '+Math.ceil(tankBar)+' bar'+(redSea&&phase==='found'?' · 已找到笛鲷鱼墙和约兰达号货物。':phase==='found'||phase==='cargo'?' · 已认出'+targetName+'。':'。')+' 下次入水会换上满瓶。']
       :captions[cue];
     el('boatTitle').textContent=title;el('boatMessage').textContent=message;
   }
@@ -10601,7 +11738,12 @@ function createGearBrief(T, onOpen, onClose) {
     noticeUntil = 0;
     el('handCue').toggleAttribute('hidden',value !== 'gesture');
     const greeting = observePrompt('我在这里。向前推摇杆踢蹼，跟我下潜去看主礁。','我在这里。按 W 踢蹼、Q 下潜，跟我去看看主礁。');
-    const messages = holChan ? {
+    const messages = redSea ? {
+      brief:['看左手礁顶，金色小鱼在桌珊瑚间进进出出。你可以先绕去看看，我会在前面的鱼墙等你。','去看鱼墙 ›'],
+      search:['双斑笛鲷聚在峭壁外侧。'+observePrompt('游近点一条鱼，看看它的体色。','游近并瞄准鱼身，按回车辨认。'),'给点线索'],
+      cargo:['是双斑笛鲷！沿崖向北去约兰达礁。'+observePrompt('留意沙地上的白色陶瓷，靠近后点一下。','找沙地上的白色陶瓷，靠近后瞄准按回车。'),'货物在哪里？'],
+      found:['鱼墙和货物都找到了。再往北的沙坪上有座石拱，留意拱脚旁的蓝斑；想回船时就叫我。','回船 ›']
+    } : holChan ? {
       brief:['看两侧的礁脊，中间这条沙底水道通向外海。我们先去找南方魟。','观察沙底 ›'],
       search:['留意沙纹上缓缓移动的菱形轮廓。'+observePrompt('游近后点一下它的背。','游近后，把准星对准鱼背，按回车辨认。'),'给点线索'],
       found:['是南方魟！看它胸鳍的边缘，起伏的波一路传到了身后。','回船 ›']
@@ -10621,10 +11763,12 @@ function createGearBrief(T, onOpen, onClose) {
   function distanceToFish() { return camera.position.distanceTo(life.fishTarget.position); }
   function advanceGuide() {
     if(practiceStep||location!=='water'||camera.position.y>=reef.surfaceY||tankLevel()!=='normal')return;
-    if (phase === 'brief') setPhase(holChan?'search':'gesture');
+    if (phase === 'brief') setPhase(siteId==='garden'?'gesture':'search');
     else if (phase === 'gesture') setPhase('search');
     else if (phase === 'found') {
       useLadder();
+    } else if (redSea) {
+      hint(phase==='cargo'?'沿左侧崖壁往北，过两座礁之间的鞍部，往沙地上找浅色陶瓷。':'向北游到崖角，向开阔水域看。整群红褐色的笛鲷转身时会一起闪亮。',6);
     } else if (holChan) {
       hint('从船尾朝水道游，留意沙坪和海草交界处。细长的尾巴会暴露它的位置。',6);
     } else if (camera.position.distanceTo(reef.fishHome) > 4.5) {
@@ -10633,6 +11777,7 @@ function createGearBrief(T, onOpen, onClose) {
     canvas.focus({preventScroll:true});
   }
   el('next').onclick=advanceGuide;
+  if(redSea)el('goHome').textContent='回到下潜起点';
   el('goHome').onclick = () => {
     if(surfaceAirOnly)return;
     showingLadder=turningToLadder=false;
@@ -10642,7 +11787,7 @@ function createGearBrief(T, onOpen, onClose) {
   const aimSamples=[[0,0],[-1,0],[1,0],[0,-1],[0,1]];
   function identify(x,y,quiet=false) {
     if(location!=='water'||camera.position.y>=reef.surfaceY)return false;
-    if(!holChan){
+    if(!localFauna){
       if(phase!=='search')return false;
       if(distanceToFish()>3.5){
         if(!quiet)hint('还看不清鱼身的花纹。可以从礁石侧面游近些。');
@@ -10658,17 +11803,25 @@ function createGearBrief(T, onOpen, onClose) {
     for(const [dx,dy] of aimSamples){
       cursor.set(2*(x+dx*radius)/width-1,1-2*(y+dy*radius)/height);
       ray.setFromCamera(cursor,camera);
-      const hit=ray.intersectObjects(observableFish,true)[0];
+      const hit=ray.intersectObjects(observables,true)[0];
       if(!hit)continue;
       const {speciesName,fieldNote}=hit.object.userData;
-      if(holChan&&hit.distance>(speciesName?6:4.5))continue;
+      if(localFauna && hit.distance>(redSea?8:speciesName?6:4.5))continue;
       const cover=ray.intersectObjects(occluders,false)[0];
       if(cover&&cover.distance+.04<hit.distance)continue;
-      if(speciesName)hint(speciesName+'。'+fieldNote,6);
-      else setPhase('found');
+      const firstSighting=redSea && hit.object!==reef.cargoMesh && recordSighting(speciesName||targetName);
+      if(redSea && hit.object===reef.cargoMesh){
+        cargoSeen=true;
+        if(phase==='cargo')setPhase('found');
+        else hint('约兰达号遗落的陶瓷洁具。能看到完整的碗口，也有些已经埋进沙里。',6);
+      }else if(speciesName)hint((firstSighting?'记下了：':'')+speciesName+'。'+fieldNote,6);
+      else if(redSea && !cargoSeen){
+        if(phase==='cargo')hint('双斑笛鲷。接下来沿崖往北，去约兰达礁找货物。',5);
+        else setPhase('cargo');
+      }else setPhase('found');
       return true;
     }
-    if(!quiet&&phase==='search')hint(holChan?'从沙坪侧面靠近，留意魟鱼的菱形背部。':'留意橙白色的鱼身，等它从触手间游出来。');
+    if(!quiet&&phase==='search')hint(redSea?'再靠近鱼群边缘，把一条红褐色的笛鲷放在视野中央。':holChan?'从沙坪侧面靠近，留意魟鱼的菱形背部。':'留意橙白色的鱼身，等它从触手间游出来。');
     return false;
   }
   function canControl() {
@@ -10899,7 +12052,7 @@ function createGearBrief(T, onOpen, onClose) {
       practiceProgress=brake>.12?practiceProgress+dt:0;
       if(practiceProgress>=.25 && velocity.lengthSq()<.36){
         showPractice('');
-        hint('练习完成！'+(holChan?'跟我沿沙底找南方魟吧。':'跟上我，去海葵旁找小丑鱼吧。'));
+        hint('练习完成！'+(redSea?'跟我游向崖角，看看鱼墙。':holChan?'跟我沿沙底找南方魟吧。':'跟上我，去海葵旁找小丑鱼吧。'));
       }
     }
     ladderPrompt();
@@ -10938,7 +12091,7 @@ function createGearBrief(T, onOpen, onClose) {
     }
     if(location==='water' && stage.dataset.atSurface!==String(atSurface)){
       stage.dataset.atSurface=String(atSurface);
-      el('siteContext').textContent=atSurface?(surfaceAirOnly?'水面 · 请回船换瓶':'水面 · 可游回船梯'):(holChan?'伯利兹 · 堡礁水道':'船潜 · 珊瑚礁');
+      el('siteContext').textContent=atSurface?(surfaceAirOnly?'水面 · 请回船换瓶':'水面 · 可游回船梯'):site.waters;
     }
     for(const light of reefLights)light.visible=wet;
     underwaterScenery.visible=wet;scene.background=wet?underwaterBackdrop:sky;scene.fog=wet?underwaterFog:haze;
@@ -10951,11 +12104,24 @@ function createGearBrief(T, onOpen, onClose) {
     life.update(elapsed,camera.position,phase,surfaceLead);
     const depth=Math.max(0,reef.surfaceY-camera.position.y).toFixed(1);
     if(depth!==lastDepth){lastDepth=depth;el('depthValue').textContent=depth;digits('depthDigits',depth)}
-    if(location==='water'&&holChan&&phase!=='search'&&noticeUntil>0&&elapsed>noticeUntil)setPhase(phase);
+    if(location==='water'&&localFauna&&phase!=='search'&&noticeUntil>0&&elapsed>noticeUntil)setPhase(phase);
+    const nearby=wet && redSea && habitats.find(s=>camera.position.distanceToSquared(s)<(s.radius+3)**2);
     if(location==='water'&&phase==='search'&&elapsed>noticeUntil){
-      if(holChan) say(distanceToFish()<5?observePrompt('看看沙坪上的菱形轮廓。等魟鱼游近，点它的背。','留意沙坪上的菱形轮廓。瞄准魟鱼的背，按回车辨认。'):observePrompt('往船尾以北的沙坪游。遇到鱼群也可以游近点一下辨认。','往船尾以北的沙坪游。遇到鱼群也可以游近，瞄准后按回车辨认。'));
+      if(nearby)say(nearby.cue);
+      else if(redSea && camera.position.distanceToSquared(reef.fishHome)>144)say('遇到感兴趣的鱼，可以随时停下辨认。我在鲨鱼礁的崖角等你。');
+      else if(redSea)say(observePrompt('看崖外一起转身的鱼墙。游近后点一条双斑笛鲷。','看崖外一起转身的鱼墙。游近后，瞄准一条双斑笛鲷按回车。'));
+      else if(holChan) say(distanceToFish()<5?observePrompt('看看沙坪上的菱形轮廓。等魟鱼游近，点它的背。','留意沙坪上的菱形轮廓。瞄准魟鱼的背，按回车辨认。'):observePrompt('往船尾以北的沙坪游。遇到鱼群也可以游近点一下辨认。','往船尾以北的沙坪游。遇到鱼群也可以游近，瞄准后按回车辨认。'));
       else if(camera.position.distanceTo(reef.fishHome)<3.3) say(observePrompt('海葵就在附近。等鱼游出触手，点它身上的白色条带。','海葵就在附近。等鱼游出触手，瞄准白色条带按回车。'));
       else say('主礁长着一簇浅黄色的海葵。可以贴着沙道从侧面游过去。');
+    }
+    if(wet && location==='water' && habitats.length){
+      const spot=nearby && camera.position.distanceToSquared(nearby)<=nearby.radius**2 ? nearby : null;
+      const area=spot?spot.name:site.waters;
+      if(el('siteContext').textContent!==area)el('siteContext').textContent=area;
+      if(spot && !visitedHabitats.has(spot) && !practiceStep && !showingLadder && tankLevel()==='normal' && elapsed>noticeUntil){
+        visitedHabitats.add(spot);
+        hint(spot.name+'。'+spot.cue,7);
+      }
     }
     minimap.update(location==='water'&&settings.showMinimap,camera.position,yaw);
     renderer.info.reset();
@@ -10999,11 +12165,11 @@ function createGearBrief(T, onOpen, onClose) {
   canvas.addEventListener('webglcontextrestored',()=>{el('viewError').hidden=true;resume()});
   window.swimSnapshot=()=>{
     screenFish.copy(life.fishTarget.position).project(camera);
-    const p=camera.position, f=life.fishTarget.position;
+    const p=camera.position, f=life.fishTarget.position, g=life.guide.position;
     return {site:siteId,location,x:p.x,y:p.y,z:p.z,yaw,pitch,fov:camera.fov,depth:Math.max(0,reef.surfaceY-p.y),
       deckLevel:location==='deck'?deckLevel:null,walkingToGate,
       tankBar,tankLevel:tankLevel(),atSurface:location==='water'&&p.y>=reef.surfaceY,
-      speed:velocity.length(),phase,fish:{x:f.x,y:f.y,z:f.z,visible:life.fishVisible,
+      speed:velocity.length(),phase,guide:{x:g.x,y:g.y,z:g.z},fish:{x:f.x,y:f.y,z:f.z,visible:life.fishVisible,
         screenX:(screenFish.x+1)*width/2,screenY:(1-screenFish.y)*height/2},calls:renderer.info.render.calls};
   };
   toDeck();resume();
