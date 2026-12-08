@@ -10161,6 +10161,86 @@ function createGearBrief(T, onOpen, onClose) {
 
 </script>
 <script>
+// Count a browser once per milestone on the public game. Offline copies never connect.
+(() => {
+  if (location.origin !== 'https://minghao00-collab.github.io' || !location.pathname.startsWith('/reef-cove/')) return;
+
+  const dbName = 'reef-cove-player-stats';
+  const configURL = new URL('player-stats-config.json', location.href);
+  const milestones = ['', 'entered', 'dived'];
+  let database, observed = 0;
+
+  function openDatabase() {
+    if (!database) {
+      database = new Promise((resolve, reject) => {
+        const request = indexedDB.open(dbName, 1);
+        request.onupgradeneeded = () => request.result.createObjectStore('visits');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      }).catch(error => { database = null; throw error; });
+    }
+    return database;
+  }
+
+  // A single IndexedDB write transaction gives concurrent tabs the same browser ID.
+  async function state(reached = 0, confirmed = 0, confirmedID) {
+    const db = await openDatabase();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('visits', 'readwrite');
+      const store = tx.objectStore('visits');
+      const request = store.get('browser');
+      let visit;
+      request.onsuccess = () => {
+        visit = request.result;
+        if (!visit && reached) visit = {id: crypto.randomUUID(), reached: 0, confirmed: 0};
+        if (!visit) return;
+        const ack = visit.id === confirmedID ? confirmed : 0;
+        if (reached <= visit.reached && ack <= visit.confirmed) return;
+        visit.reached = Math.max(visit.reached, reached);
+        visit.confirmed = Math.max(visit.confirmed, ack);
+        store.put(visit, 'browser');
+      };
+      tx.oncomplete = () => resolve(visit);
+      tx.onabort = () => reject(tx.error);
+    });
+  }
+
+  async function sync() {
+    const visit = await state();
+    if (!visit || visit.reached <= visit.confirmed || !navigator.onLine) return;
+    const options = {credentials:'omit', redirect:'error', signal:AbortSignal.timeout(12000)};
+    const config = await fetch(configURL, {...options, cache:'no-cache'});
+    if (!config.ok) return;
+    const {url, publishableKey} = await config.json();
+    if (typeof url !== 'string' || !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url) ||
+        typeof publishableKey !== 'string' || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(publishableKey)) return;
+    const result = await fetch(new URL('/rest/v1/rpc/record_reef_visit', url), {
+      ...options, method:'POST',
+      headers:{'Content-Type':'application/json', apikey:publishableKey},
+      body:JSON.stringify({browser_id:visit.id, milestone:milestones[visit.reached]})
+    });
+    if (result.ok) await state(0, visit.reached, visit.id);
+  }
+
+  async function flush() {
+    try {
+      if (observed) await state(observed);
+      // Older browsers without Web Locks can still retry safely using the same RPC identity.
+      if (navigator.locks) await navigator.locks.request(dbName, sync);
+      else await sync();
+    } catch { /* Retry the unconfirmed milestone when connectivity or the page returns. */ }
+  }
+
+  window.recordReefVisit = milestone => {
+    observed = Math.max(observed, milestones.indexOf(milestone));
+    return flush();
+  };
+  window.addEventListener('online', flush);
+  window.addEventListener('pageshow', flush);
+})();
+
+</script>
+<script>
 (async () => {
   const stage = el('dive'), canvas = el('oceanView');
   const holChan=new URLSearchParams(window.location.search).get('site')==='holchan';
@@ -10289,6 +10369,7 @@ function createGearBrief(T, onOpen, onClose) {
   }
   el('practiceSkip').onclick=()=>{showPractice('');canvas.focus({preventScroll:true});};
   let briefPending=window.diveMap.isFirstDeparture;
+  let visitRecorded=false;
   const briefing=createGearBrief(THREE,()=>{
     releaseMouse(); clearInput(); resetPeek(); el('moveHelp').open=false;
   },startPractice=>{
@@ -10439,6 +10520,7 @@ function createGearBrief(T, onOpen, onClose) {
     setEntryHands(t);
     if(t===1){
       changeLocation('water');spray.clear();clearInput();el('playerHands').style.transform='';
+      window.recordReefVisit?.('dived');
       if(practiceStep==='board')showPractice('descend');
       ladderPrompt();
     }
@@ -10881,6 +10963,10 @@ function createGearBrief(T, onOpen, onClose) {
     if(stage.dataset.ready!=='true'){
       stage.dataset.ready='true';
       window.diveMap.finishLanding();
+    }
+    if(!visitRecorded && location==='deck' && !window.diveMap.isChoosingSite()){
+      visitRecorded=true;
+      window.recordReefVisit?.('entered');
     }
     if(briefPending && location==='deck' && !window.diveMap.isChoosingSite()){
       briefPending=false;

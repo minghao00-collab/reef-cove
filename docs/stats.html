@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>游玩人数 · 礁湾初潜</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; padding: 9vh 24px; background: #eef5f0; color: #173b3d; font: 1rem/1.65 system-ui, sans-serif }
+  main { max-width: 32rem; margin: auto; padding: 2rem; background: #fff; border: 1px solid #d1dfd7; border-radius: 12px }
+  h1 { margin: 0 0 1.4rem; font-size: 1.65rem }
+  dt { font-weight: 700 }
+  dd { margin: .1rem 0 1rem }
+  footer { border-top: 1px solid #d1dfd7; margin-top: 1.4rem }
+  a { color: #006960; text-underline-offset: 3px }
+</style>
+<main>
+  <h1>《礁湾初潜》游玩人数</h1>
+  <dl>
+    <dt>进入游戏人数</dt><dd>成功进入可操作场景的浏览器数。</dd>
+    <dt>实际下水人数</dt><dd>至少完成过一次入水的浏览器数。</dd>
+  </dl>
+  <p>每个浏览器每项只计一次。换设备或清除浏览器数据后会重新计数。</p>
+  <footer>
+    <p id="status" role="status">正在读取统计配置…</p>
+    <a id="dashboard" hidden>登录站主账号查看两项总数</a>
+    <noscript>请启用 JavaScript 后重新打开此页。</noscript>
+  </footer>
+</main>
+<script type="module">
+  const status = document.querySelector('#status');
+  try {
+    const response = await fetch('./player-stats-config.json', {cache: 'no-store'});
+    if (!response.ok) throw new Error('config');
+    const config = await response.json();
+    const match = /^https:\/\/([a-z0-9-]+)\.supabase\.co\/?$/.exec(config.url || '');
+    if (match && /^sb_publishable_[A-Za-z0-9_-]+$/.test(config.publishableKey || '')) {
+      const link = document.querySelector('#dashboard');
+      const view = /^\d+$/.test(config.countsViewId || '') ? '/' + config.countsViewId : '';
+      link.href = 'https://supabase.com/dashboard/project/' + match[1] + '/editor' + view;
+      link.hidden = false;
+      status.textContent = view ? '总数仅对站主开放。' : '在数据表中打开 reef_player_counts，即可查看累计人数。';
+    } else {
+      status.textContent = '统计数据库尚未连接，暂时无法查看全站人数。游戏会在当前浏览器暂存进度，连通后可在再次游玩时补报。';
+    }
+  } catch {
+    status.textContent = '暂时无法读取统计状态，请稍后刷新。';
+  }
+</script>
+</html>
